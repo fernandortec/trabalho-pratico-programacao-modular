@@ -23,7 +23,7 @@ public class PacienteServico {
         return repositorio.findAll();
     }
 
-    public Paciente buscarPorId(Long id) {
+    public Paciente buscarPorId(String id) {
         return repositorio.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("paciente não encontrado: " + id));
     }
@@ -45,7 +45,7 @@ public class PacienteServico {
         return repositorio.save(paciente);
     }
 
-    public Paciente atualizar(Long id, Paciente dados) {
+    public Paciente atualizar(String id, Paciente dados) {
         Paciente paciente = buscarPorId(id);
 
         validarRegrasPaciente(dados);
@@ -60,10 +60,11 @@ public class PacienteServico {
         paciente.setNome(dados.getNome().trim());
         paciente.setTelefone(dados.getTelefone());
         paciente.setEmail(dados.getEmail());
+        paciente.setTipoSanguineo(dados.getTipoSanguineo());
         return repositorio.save(paciente);
     }
 
-    public void remover(Long id) {
+    public void remover(String id) {
         Paciente paciente = buscarPorId(id);
         repositorio.delete(paciente);
     }

@@ -2,43 +2,42 @@ package br.pucminas.hospital.modelo;
 
 import java.time.LocalDate;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Version;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.DocumentReference;
 
-@Entity
+@Document(collection = "internacoes")
 public class Internacao {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
 
-    @jakarta.persistence.Version
+    @Version
     private Long versao;
 
-    @ManyToOne(optional = false)
+    @DocumentReference
     private Paciente paciente;
 
-    @ManyToOne(optional = false)
+    @DocumentReference
     private ProfissionalSaude profissional;
 
-    @ManyToOne(optional = false)
+    @DocumentReference
     private Quarto quarto;
 
     private LocalDate dataEntrada;
 
     private LocalDate dataPrevistaAlta;
 
-    // fica vazia (null) enquanto o paciente não recebeu alta
     private LocalDate dataEfetivaAlta;
 
-    public Long getId() {
+    private String motivo;
+
+    public String getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 
@@ -88,5 +87,13 @@ public class Internacao {
 
     public void setDataEfetivaAlta(LocalDate dataEfetivaAlta) {
         this.dataEfetivaAlta = dataEfetivaAlta;
+    }
+
+    public String getMotivo() {
+        return motivo;
+    }
+
+    public void setMotivo(String motivo) {
+        this.motivo = motivo;
     }
 }

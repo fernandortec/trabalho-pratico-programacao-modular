@@ -1,23 +1,22 @@
 package br.pucminas.hospital.modelo;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
+
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
-@Entity
+@Document(collection = "profissionais")
 public class ProfissionalSaude {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
 
     @NotBlank(message = "é obrigatório")
+    @Indexed(unique = true)
     private String registro;
 
-    // por enquanto é um texto livre, como no diagrama
     private String especialidade;
 
     @NotBlank(message = "é obrigatório")
@@ -28,11 +27,13 @@ public class ProfissionalSaude {
     @Email(message = "e-mail inválido")
     private String email;
 
-    public Long getId() {
+    private String unidade;
+
+    public String getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 
@@ -74,5 +75,13 @@ public class ProfissionalSaude {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getUnidade() {
+        return unidade;
+    }
+
+    public void setUnidade(String unidade) {
+        this.unidade = unidade;
     }
 }

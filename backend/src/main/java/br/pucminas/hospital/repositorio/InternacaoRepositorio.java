@@ -1,15 +1,23 @@
 package br.pucminas.hospital.repositorio;
 
-import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.mongodb.repository.MongoRepository;
 
 import br.pucminas.hospital.modelo.Internacao;
 
-public interface InternacaoRepositorio extends JpaRepository<Internacao, Long> {
-    java.util.List<Internacao> findByQuartoNumeroIdAndDataEfetivaAltaIsNull(Integer numeroId);
-    java.util.List<Internacao> findByPacienteId(Long pacienteId);
-    boolean existsByPacienteIdAndDataEfetivaAltaIsNull(Long pacienteId);
-    boolean existsByPacienteIdAndDataEfetivaAltaIsNullAndIdNot(Long pacienteId, Long id);
-    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
-    @org.springframework.data.jpa.repository.Query("select registro from Internacao registro where registro.id = :id")
-    java.util.Optional<Internacao> buscarParaAtualizar(@org.springframework.data.repository.query.Param("id") Long id);
+public interface InternacaoRepositorio extends MongoRepository<Internacao, String> {
+
+    List<Internacao> findByQuartoNumeroIdAndDataEfetivaAltaIsNull(String numeroId);
+
+    List<Internacao> findByPacienteId(String pacienteId);
+
+    boolean existsByPacienteIdAndDataEfetivaAltaIsNull(String pacienteId);
+
+    boolean existsByPacienteIdAndDataEfetivaAltaIsNullAndIdNot(String pacienteId, String id);
+
+    default Optional<Internacao> buscarParaAtualizar(String id) {
+        return findById(id);
+    }
 }

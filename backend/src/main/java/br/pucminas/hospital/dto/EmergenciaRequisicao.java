@@ -1,4 +1,13 @@
 package br.pucminas.hospital.dto;
+
+import java.time.LocalDateTime;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-public record EmergenciaRequisicao(@NotNull Long pacienteId, @NotNull Long profissionalId, @NotNull java.time.LocalDateTime dataHoraChegada, @NotNull ENUMS.PrioridadeAtendimento prioridade) { }
+
+public record EmergenciaRequisicao(
+        @NotBlank String pacienteId,
+        @NotBlank String profissionalId,
+        @NotNull LocalDateTime dataHoraChegada,
+        @NotNull ENUMS.PrioridadeAtendimento prioridade) {
+}

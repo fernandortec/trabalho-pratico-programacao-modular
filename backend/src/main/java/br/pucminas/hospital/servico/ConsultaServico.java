@@ -30,12 +30,12 @@ public class ConsultaServico {
 
     public List<Consulta> listar() { return repositorio.findAll(); }
 
-    public Consulta buscarPorId(Long id) {
+    public Consulta buscarPorId(String id) {
         return repositorio.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("consulta não encontrada: " + id));
     }
 
-    public Consulta buscarParaAtualizar(Long id) {
+    public Consulta buscarParaAtualizar(String id) {
         return repositorio.buscarParaAtualizar(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("consulta não encontrada: " + id));
     }
@@ -46,7 +46,7 @@ public class ConsultaServico {
         return repositorio.save(consulta);
     }
 
-    public Consulta atualizar(Long id, ConsultaRequisicao dados) {
+    public Consulta atualizar(String id, ConsultaRequisicao dados) {
         Consulta consulta = buscarParaAtualizar(id);
         if (consulta.getSituacao() != SituacaoConsulta.AGENDADA && consulta.getSituacao() != SituacaoConsulta.CONFIRMADA) {
             throw new IllegalStateException("Somente consulta agendada ou confirmada pode ser alterada.");
@@ -55,9 +55,9 @@ public class ConsultaServico {
         return repositorio.save(consulta);
     }
 
-    public void remover(Long id) { repositorio.delete(buscarParaAtualizar(id)); }
+    public void remover(String id) { repositorio.delete(buscarParaAtualizar(id)); }
 
-    public Consulta alterarSituacao(Long id, String acao) {
+    public Consulta alterarSituacao(String id, String acao) {
         Consulta registro = buscarParaAtualizar(id);
         Atendimento.Consulta consulta = conversor.consulta(registro);
         switch (acao) {
@@ -79,6 +79,7 @@ public class ConsultaServico {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("profissional não encontrado: " + dados.profissionalId())));
         consulta.setDataHora(dados.dataHora());
         consulta.setMotivo(dados.motivo());
+        consulta.setTipo(dados.tipo() != null && !dados.tipo().isBlank() ? dados.tipo().trim() : "Consulta");
         PESSOAS.Profissional profissional = conversor.profissional(consulta.getProfissional());
         consulta.setArea(dados.area() != null ? dados.area()
                 : profissional instanceof MedicoEspecialista especialista ? especialista.getArea() : null);

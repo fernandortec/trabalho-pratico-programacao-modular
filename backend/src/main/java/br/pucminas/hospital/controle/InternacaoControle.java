@@ -34,7 +34,7 @@ public class InternacaoControle {
     }
 
     @GetMapping("/{id}")
-    public Internacao buscarPorId(@PathVariable Long id) {
+    public Internacao buscarPorId(@PathVariable String id) {
         return servico.buscarPorId(id);
     }
 
@@ -45,17 +45,17 @@ public class InternacaoControle {
     }
 
     @PutMapping("/{id}")
-    public Internacao atualizar(@PathVariable Long id, @Valid @RequestBody InternacaoRequisicao dados) {
+    public Internacao atualizar(@PathVariable String id, @Valid @RequestBody InternacaoRequisicao dados) {
         return servico.atualizar(id, dados);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void remover(@PathVariable Long id) {
+    public void remover(@PathVariable String id) {
         servico.remover(id);
     }
     @org.springframework.web.bind.annotation.PatchMapping("/{id}/alta")
-    public Internacao darAlta(@PathVariable Long id,
+    public Internacao darAlta(@PathVariable String id,
             @Valid @RequestBody br.pucminas.hospital.dto.AltaRequisicao dados) {
         return servico.darAlta(id, dados.dataAlta());
     }

@@ -2,49 +2,57 @@ package br.pucminas.hospital.modelo;
 
 import java.time.LocalDateTime;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Version;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.DocumentReference;
 
-@Entity
+@Document(collection = "consultas")
 public class Consulta {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
 
-    // muitas consultas podem ser do mesmo paciente (e do mesmo profissional)
-    @ManyToOne(optional = false)
+    @DocumentReference
     private Paciente paciente;
 
-    @ManyToOne(optional = false)
+    @DocumentReference
     private ProfissionalSaude profissional;
 
     private LocalDateTime dataHora;
 
     private String motivo;
 
-    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    private String tipo = "Consulta";
+
     private ENUMS.SituacaoConsulta situacao = ENUMS.SituacaoConsulta.AGENDADA;
 
-    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
     private ENUMS.AreaAtuacao area;
 
-    @jakarta.persistence.Version
+    @Version
     private Long versao;
 
-    public ENUMS.SituacaoConsulta getSituacao() { return situacao; }
-    public void setSituacao(ENUMS.SituacaoConsulta situacao) { this.situacao = situacao; }
-    public ENUMS.AreaAtuacao getArea() { return area; }
-    public void setArea(ENUMS.AreaAtuacao area) { this.area = area; }
+    public ENUMS.SituacaoConsulta getSituacao() {
+        return situacao;
+    }
 
-    public Long getId() {
+    public void setSituacao(ENUMS.SituacaoConsulta situacao) {
+        this.situacao = situacao;
+    }
+
+    public ENUMS.AreaAtuacao getArea() {
+        return area;
+    }
+
+    public void setArea(ENUMS.AreaAtuacao area) {
+        this.area = area;
+    }
+
+    public String getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 
@@ -78,5 +86,13 @@ public class Consulta {
 
     public void setMotivo(String motivo) {
         this.motivo = motivo;
+    }
+
+    public String getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(String tipo) {
+        this.tipo = tipo;
     }
 }

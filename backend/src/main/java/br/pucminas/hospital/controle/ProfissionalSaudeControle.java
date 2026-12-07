@@ -37,7 +37,7 @@ public class ProfissionalSaudeControle {
     }
 
     @GetMapping("/{id}")
-    public ProfissionalSaude buscarPorId(@PathVariable Long id) {
+    public ProfissionalSaude buscarPorId(@PathVariable String id) {
         return servico.buscarPorId(id);
     }
 
@@ -48,13 +48,13 @@ public class ProfissionalSaudeControle {
     }
 
     @PutMapping("/{id}")
-    public ProfissionalSaude atualizar(@PathVariable Long id, @Valid @RequestBody ProfissionalSaude profissional) {
+    public ProfissionalSaude atualizar(@PathVariable String id, @Valid @RequestBody ProfissionalSaude profissional) {
         return servico.atualizar(id, profissional);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void remover(@PathVariable Long id) {
+    public void remover(@PathVariable String id) {
         servico.remover(id);
     }
 }

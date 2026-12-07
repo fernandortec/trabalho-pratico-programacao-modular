@@ -41,14 +41,14 @@ public class ProntuarioServico {
         this.atendimentosBanco = atendimentosBanco;
     }
 
-    public record ObservacaoResposta(Long id, Long pacienteId, Long autorId, String titulo,
+    public record ObservacaoResposta(String id, String pacienteId, String autorId, String titulo,
             String descricao, String fase, java.time.LocalDateTime dataHora,
-            Long consultaId, Long internacaoId, Long atendimentoId) { }
-    public record HistoricoResposta(Long pacienteId, List<Consulta> consultas, List<Internacao> internacoes,
+            String consultaId, String internacaoId, String atendimentoId) { }
+    public record HistoricoResposta(String pacienteId, List<Consulta> consultas, List<Internacao> internacoes,
             List<AtendimentoComplementar> atendimentos, List<ObservacaoResposta> observacoes,
             List<EncaminhamentoRegistro> encaminhamentos) { }
 
-    public HistoricoResposta historico(Long pacienteId) {
+    public HistoricoResposta historico(String pacienteId) {
         pacientes.buscarPorId(pacienteId);
         List<ObservacaoResposta> registros = observacoes.findByPacienteIdOrderByDataHoraAsc(pacienteId).stream()
                 .map(this::resposta).toList();
@@ -57,7 +57,7 @@ public class ProntuarioServico {
                 registros, encaminhamentos.findByPacienteId(pacienteId));
     }
 
-    public List<ObservacaoResposta> listarObservacoes(String tipo, Long id) {
+    public List<ObservacaoResposta> listarObservacoes(String tipo, String id) {
         return switch (tipo) {
             case "consultas" -> {
                 consultas.buscarPorId(id);
@@ -74,7 +74,7 @@ public class ProntuarioServico {
         };
     }
 
-    public ObservacaoResposta registrarObservacao(String tipo, Long id, ObservacaoRequisicao dados) {
+    public ObservacaoResposta registrarObservacao(String tipo, String id, ObservacaoRequisicao dados) {
         ProfissionalSaude autor = profissionais.buscarPorId(dados.autorId());
         ObservacaoRegistro registro = new ObservacaoRegistro();
         Atendimento.Observacao observacao;

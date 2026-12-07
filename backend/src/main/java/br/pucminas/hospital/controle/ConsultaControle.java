@@ -34,7 +34,7 @@ public class ConsultaControle {
     }
 
     @GetMapping("/{id}")
-    public Consulta buscarPorId(@PathVariable Long id) {
+    public Consulta buscarPorId(@PathVariable String id) {
         return servico.buscarPorId(id);
     }
 
@@ -45,17 +45,17 @@ public class ConsultaControle {
     }
 
     @PutMapping("/{id}")
-    public Consulta atualizar(@PathVariable Long id, @Valid @RequestBody ConsultaRequisicao dados) {
+    public Consulta atualizar(@PathVariable String id, @Valid @RequestBody ConsultaRequisicao dados) {
         return servico.atualizar(id, dados);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void remover(@PathVariable Long id) {
+    public void remover(@PathVariable String id) {
         servico.remover(id);
     }
     @org.springframework.web.bind.annotation.PatchMapping("/{id}/{acao:confirmar|iniciar|concluir|cancelar|ausencia}")
-    public Consulta alterarSituacao(@PathVariable Long id, @PathVariable String acao) {
+    public Consulta alterarSituacao(@PathVariable String id, @PathVariable String acao) {
         return servico.alterarSituacao(id, acao);
     }
 }

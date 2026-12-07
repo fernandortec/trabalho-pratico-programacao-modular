@@ -13,15 +13,15 @@ public class ProntuarioControle {
     private final ProntuarioServico servico;
     public ProntuarioControle(ProntuarioServico servico) { this.servico = servico; }
     @GetMapping("/pacientes/{id}/historico")
-    public ProntuarioServico.HistoricoResposta historico(@PathVariable Long id) { return servico.historico(id); }
+    public ProntuarioServico.HistoricoResposta historico(@PathVariable String id) { return servico.historico(id); }
     @GetMapping("/{tipo:consultas|internacoes|emergencias|cirurgias}/{id}/observacoes")
-    public List<ProntuarioServico.ObservacaoResposta> listarObservacoes(@PathVariable String tipo, @PathVariable Long id) {
+    public List<ProntuarioServico.ObservacaoResposta> listarObservacoes(@PathVariable String tipo, @PathVariable String id) {
         return servico.listarObservacoes(tipo, id);
     }
     @PostMapping("/{tipo:consultas|internacoes|emergencias|cirurgias}/{id}/observacoes")
     @ResponseStatus(HttpStatus.CREATED)
     public ProntuarioServico.ObservacaoResposta registrarObservacao(@PathVariable String tipo,
-            @PathVariable Long id, @Valid @RequestBody ObservacaoRequisicao dados) {
+            @PathVariable String id, @Valid @RequestBody ObservacaoRequisicao dados) {
         return servico.registrarObservacao(tipo, id, dados);
     }
     @PostMapping("/encaminhamentos")

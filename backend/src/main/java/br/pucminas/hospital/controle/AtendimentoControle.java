@@ -17,9 +17,9 @@ public class AtendimentoControle {
     @GetMapping("/cirurgias")
     public List<AtendimentoComplementar> listarCirurgias() { return servico.listar("CIRURGIA"); }
     @GetMapping("/emergencias/{id}")
-    public AtendimentoComplementar buscarEmergencia(@PathVariable Long id) { return servico.buscar(id, "EMERGENCIA"); }
+    public AtendimentoComplementar buscarEmergencia(@PathVariable String id) { return servico.buscar(id, "EMERGENCIA"); }
     @GetMapping("/cirurgias/{id}")
-    public AtendimentoComplementar buscarCirurgia(@PathVariable Long id) { return servico.buscar(id, "CIRURGIA"); }
+    public AtendimentoComplementar buscarCirurgia(@PathVariable String id) { return servico.buscar(id, "CIRURGIA"); }
     @PostMapping("/emergencias")
     @ResponseStatus(HttpStatus.CREATED)
     public AtendimentoComplementar criarEmergencia(@Valid @RequestBody EmergenciaRequisicao dados) {
@@ -31,11 +31,11 @@ public class AtendimentoControle {
         return servico.criarCirurgia(dados);
     }
     @PatchMapping("/emergencias/{id}/{acao:iniciar|concluir}")
-    public AtendimentoComplementar alterarEmergencia(@PathVariable Long id, @PathVariable String acao) {
+    public AtendimentoComplementar alterarEmergencia(@PathVariable String id, @PathVariable String acao) {
         return servico.alterarSituacao(id, "EMERGENCIA", acao);
     }
     @PatchMapping("/cirurgias/{id}/{acao:iniciar|concluir|cancelar}")
-    public AtendimentoComplementar alterarCirurgia(@PathVariable Long id, @PathVariable String acao) {
+    public AtendimentoComplementar alterarCirurgia(@PathVariable String id, @PathVariable String acao) {
         return servico.alterarSituacao(id, "CIRURGIA", acao);
     }
 }

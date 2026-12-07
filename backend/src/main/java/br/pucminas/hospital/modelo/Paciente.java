@@ -2,25 +2,23 @@ package br.pucminas.hospital.modelo;
 
 import java.time.LocalDate;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
+
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PastOrPresent;
 
-// @Entity faz o jpa criar uma tabela "paciente" no banco para esta classe
-@Entity
+@Document(collection = "pacientes")
 public class Paciente {
 
-    // o banco gera o id sozinho a cada novo paciente
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
 
     @NotBlank(message = "é obrigatório")
+    @Indexed(unique = true)
     private String cpf;
 
     @NotNull(message = "é obrigatório")
@@ -35,11 +33,13 @@ public class Paciente {
     @Email(message = "e-mail inválido")
     private String email;
 
-    public Long getId() {
+    private String tipoSanguineo;
+
+    public String getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 
@@ -81,5 +81,13 @@ public class Paciente {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getTipoSanguineo() {
+        return tipoSanguineo;
+    }
+
+    public void setTipoSanguineo(String tipoSanguineo) {
+        this.tipoSanguineo = tipoSanguineo;
     }
 }

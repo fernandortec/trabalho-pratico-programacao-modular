@@ -31,7 +31,7 @@ public class ProfissionalSaudeServico {
         return repositorio.findByEspecialidadeIgnoreCase(especialidade.trim());
     }
 
-    public ProfissionalSaude buscarPorId(Long id) {
+    public ProfissionalSaude buscarPorId(String id) {
         return repositorio.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("profissional não encontrado: " + id));
     }
@@ -54,7 +54,7 @@ public class ProfissionalSaudeServico {
         return repositorio.save(profissional);
     }
 
-    public ProfissionalSaude atualizar(Long id, ProfissionalSaude dados) {
+    public ProfissionalSaude atualizar(String id, ProfissionalSaude dados) {
         ProfissionalSaude profissional = buscarPorId(id);
 
         validarRegrasProfissional(dados);
@@ -69,11 +69,12 @@ public class ProfissionalSaudeServico {
         profissional.setNome(dados.getNome().trim());
         profissional.setTelefone(dados.getTelefone());
         profissional.setEmail(dados.getEmail());
+        profissional.setUnidade(dados.getUnidade());
         conversor.profissional(profissional);
         return repositorio.save(profissional);
     }
 
-    public void remover(Long id) {
+    public void remover(String id) {
         ProfissionalSaude profissional = buscarPorId(id);
         repositorio.delete(profissional);
     }

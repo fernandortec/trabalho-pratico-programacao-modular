@@ -25,7 +25,7 @@ public class QuartoServico {
         return quartos;
     }
 
-    public Quarto buscarPorId(Integer numeroId) {
+    public Quarto buscarPorId(String numeroId) {
         Quarto quarto = repositorio.findById(numeroId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("quarto não encontrado: " + numeroId));
         preencherOcupacao(quarto);
@@ -35,24 +35,26 @@ public class QuartoServico {
     public Quarto criar(Quarto quarto) {
         // garante que é um quarto novo, mesmo que o json traga um numeroId
         quarto.setNumeroId(null);
+        if (quarto.getAndar() == null) quarto.setAndar(1);
         return repositorio.save(quarto);
     }
 
-    @org.springframework.transaction.annotation.Transactional
-    public Quarto atualizar(Integer numeroId, Quarto dados) {
+    public Quarto atualizar(String numeroId, Quarto dados) {
         Quarto quarto = repositorio.buscarParaAtualizar(numeroId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("quarto não encontrado: " + numeroId));
         preencherOcupacao(quarto);
         if (dados.getCapacidadeMax() == null || dados.getCapacidadeMax() < quarto.getOcupacaoAtual()) {
             throw new IllegalStateException("Capacidade não pode ser menor que a ocupação atual.");
         }
-        quarto.setAndar(dados.getAndar());
+        quarto.setAndar(dados.getAndar() != null ? dados.getAndar() : quarto.getAndar());
+        quarto.setNome(dados.getNome());
+        quarto.setSetor(dados.getSetor());
         quarto.setCapacidadeMax(dados.getCapacidadeMax());
         quarto.setDisponivel(dados.isHabilitado());
         return repositorio.save(quarto);
     }
 
-    public void remover(Integer numeroId) {
+    public void remover(String numeroId) {
         Quarto quarto = buscarPorId(numeroId);
         repositorio.delete(quarto);
     }

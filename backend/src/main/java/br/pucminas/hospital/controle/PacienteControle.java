@@ -36,7 +36,7 @@ public class PacienteControle {
 
     // GET /pacientes/1
     @GetMapping("/{id}")
-    public Paciente buscarPorId(@PathVariable Long id) {
+    public Paciente buscarPorId(@PathVariable String id) {
         return servico.buscarPorId(id);
     }
 
@@ -49,14 +49,14 @@ public class PacienteControle {
 
     // PUT /pacientes/1
     @PutMapping("/{id}")
-    public Paciente atualizar(@PathVariable Long id, @Valid @RequestBody Paciente paciente) {
+    public Paciente atualizar(@PathVariable String id, @Valid @RequestBody Paciente paciente) {
         return servico.atualizar(id, paciente);
     }
 
     // DELETE /pacientes/1
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void remover(@PathVariable Long id) {
+    public void remover(@PathVariable String id) {
         servico.remover(id);
     }
 }

@@ -1,4 +1,9 @@
 package br.pucminas.hospital.dto;
+
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-public record ObservacaoRequisicao(@NotNull Long autorId, @NotBlank @jakarta.validation.constraints.Size(max = 5000) String texto) { }
+import jakarta.validation.constraints.Size;
+
+public record ObservacaoRequisicao(
+        @NotBlank String autorId,
+        @NotBlank @Size(max = 5000) String texto) {
+}

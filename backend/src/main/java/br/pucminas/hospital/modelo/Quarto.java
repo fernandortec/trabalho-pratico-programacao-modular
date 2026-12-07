@@ -1,44 +1,71 @@
 package br.pucminas.hospital.modelo;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Transient;
+import org.springframework.data.mongodb.core.mapping.Document;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
-@Entity
+@Document(collection = "quartos")
 public class Quarto {
 
-    // no diagrama o identificador do quarto se chama numeroId
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer numeroId;
+    private String numeroId;
+
+    private String nome;
+
+    private String setor;
 
     @NotNull(message = "é obrigatório")
-    private Integer andar;
+    private Integer andar = 1;
 
     @NotNull(message = "é obrigatório")
     @Min(value = 1, message = "deve ser no mínimo 1")
     private Integer capacidadeMax;
 
-    // se o json não trouxer este campo, o quarto começa disponível
     private Boolean disponivel = true;
 
-    @jakarta.persistence.Transient
+    @Transient
     private int ocupacaoAtual;
 
-    public int getOcupacaoAtual() { return ocupacaoAtual; }
-    public void setOcupacaoAtual(int ocupacaoAtual) { this.ocupacaoAtual = ocupacaoAtual; }
-    @com.fasterxml.jackson.annotation.JsonIgnore
-    public boolean isHabilitado() { return !Boolean.FALSE.equals(disponivel); }
+    public int getOcupacaoAtual() {
+        return ocupacaoAtual;
+    }
 
-    public Integer getNumeroId() {
+    public void setOcupacaoAtual(int ocupacaoAtual) {
+        this.ocupacaoAtual = ocupacaoAtual;
+    }
+
+    @JsonIgnore
+    public boolean isHabilitado() {
+        return !Boolean.FALSE.equals(disponivel);
+    }
+
+    public String getNumeroId() {
         return numeroId;
     }
 
-    public void setNumeroId(Integer numeroId) {
+    public void setNumeroId(String numeroId) {
         this.numeroId = numeroId;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
+
+    public String getSetor() {
+        return setor;
+    }
+
+    public void setSetor(String setor) {
+        this.setor = setor;
     }
 
     public Integer getAndar() {

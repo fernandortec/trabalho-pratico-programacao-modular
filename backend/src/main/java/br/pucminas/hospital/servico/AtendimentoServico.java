@@ -26,11 +26,11 @@ public class AtendimentoServico {
     }
 
     public List<AtendimentoComplementar> listar(String tipo) { return repositorio.findByTipo(tipo); }
-    public AtendimentoComplementar buscar(Long id, String tipo) {
+    public AtendimentoComplementar buscar(String id, String tipo) {
         return repositorio.findById(id).filter(registro -> registro.getTipo().equals(tipo))
                 .orElseThrow(() -> new RecursoNaoEncontradoException("atendimento não encontrado: " + id));
     }
-    public AtendimentoComplementar buscarParaAtualizar(Long id, String tipo) {
+    public AtendimentoComplementar buscarParaAtualizar(String id, String tipo) {
         return repositorio.buscarParaAtualizar(id).filter(registro -> registro.getTipo().equals(tipo))
                 .orElseThrow(() -> new RecursoNaoEncontradoException("atendimento não encontrado: " + id));
     }
@@ -52,7 +52,7 @@ public class AtendimentoServico {
         ((PESSOAS.MedicoCirurgiao) cirurgia.getProfissional()).registrar(cirurgia);
         return repositorio.save(registro);
     }
-    public AtendimentoComplementar alterarSituacao(Long id, String tipo, String acao) {
+    public AtendimentoComplementar alterarSituacao(String id, String tipo, String acao) {
         AtendimentoComplementar registro = buscarParaAtualizar(id, tipo);
         Atendimento.Atendimento atendimento = conversor.atendimento(registro);
         if (atendimento instanceof Atendimento.AtendimentoEmergencia emergencia) {
@@ -75,7 +75,7 @@ public class AtendimentoServico {
         }
         return repositorio.save(registro);
     }
-    private AtendimentoComplementar novo(Long pacienteId, Long profissionalId, String tipo) {
+    private AtendimentoComplementar novo(String pacienteId, String profissionalId, String tipo) {
         AtendimentoComplementar registro = new AtendimentoComplementar();
         registro.setPaciente(pacientes.buscarPorId(pacienteId));
         registro.setProfissional(profissionais.buscarPorId(profissionalId));

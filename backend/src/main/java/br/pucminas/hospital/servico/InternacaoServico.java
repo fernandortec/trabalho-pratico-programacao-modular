@@ -35,24 +35,24 @@ public class InternacaoServico {
         internacoes.forEach(registro -> atualizarOcupacao(registro.getQuarto()));
         return internacoes;
     }
-    public Internacao buscarPorId(Long id) {
+    public Internacao buscarPorId(String id) {
         Internacao registro = repositorio.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("internação não encontrada: " + id));
         atualizarOcupacao(registro.getQuarto());
         return registro;
     }
-    public Internacao buscarParaAtualizar(Long id) {
+    public Internacao buscarParaAtualizar(String id) {
         return repositorio.buscarParaAtualizar(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("internação não encontrada: " + id));
     }
     public Internacao criar(InternacaoRequisicao dados) {
         Internacao registro = new Internacao();
         preencher(registro, dados);
-        repositorio.saveAndFlush(registro);
+        repositorio.save(registro);
         atualizarOcupacao(registro.getQuarto());
         return registro;
     }
-    public Internacao atualizar(Long id, InternacaoRequisicao dados) {
+    public Internacao atualizar(String id, InternacaoRequisicao dados) {
         Internacao registro = buscarParaAtualizar(id);
         if (registro.getDataEfetivaAlta() != null) throw new IllegalStateException("Internação já encerrada.");
         if (!registro.getQuarto().getNumeroId().equals(dados.quartoId())
@@ -60,30 +60,30 @@ public class InternacaoServico {
             throw new IllegalStateException("Paciente e quarto não podem ser trocados em uma internação existente.");
         }
         preencher(registro, dados);
-        repositorio.saveAndFlush(registro);
+        repositorio.save(registro);
         atualizarOcupacao(registro.getQuarto());
         return registro;
     }
-    public Internacao darAlta(Long id, LocalDate dataAlta) {
+    public Internacao darAlta(String id, LocalDate dataAlta) {
         Internacao registro = buscarParaAtualizar(id);
         bloquearQuarto(registro.getQuarto().getNumeroId());
         Atendimento.Internacao internacao = dominio(registro);
         internacao.darAlta(dataAlta == null ? null : dataAlta.atStartOfDay());
         registro.setDataEfetivaAlta(internacao.getDataEfetivaAlta().toLocalDate());
-        repositorio.saveAndFlush(registro);
+        repositorio.save(registro);
         atualizarOcupacao(registro.getQuarto());
         return registro;
     }
-    public void remover(Long id) {
+    public void remover(String id) {
         Internacao registro = buscarParaAtualizar(id);
         bloquearQuarto(registro.getQuarto().getNumeroId());
         repositorio.delete(registro);
-        repositorio.flush();
     }
 
     public Atendimento.Internacao dominio(Internacao registro) {
         Quarto quarto = registro.getQuarto();
-        Atendimento.Quarto vagas = new Atendimento.Quarto(quarto.getNumeroId(), quarto.getAndar(), quarto.getCapacidadeMax());
+        int numeroQuarto = quarto.getNumeroId() == null ? 0 : Math.abs(quarto.getNumeroId().hashCode());
+        Atendimento.Quarto vagas = new Atendimento.Quarto(numeroQuarto, quarto.getAndar(), quarto.getCapacidadeMax());
         for (Internacao outra : repositorio.findByQuartoNumeroIdAndDataEfetivaAltaIsNull(quarto.getNumeroId())) {
             if (!java.util.Objects.equals(outra.getId(), registro.getId())) {
                 new Atendimento.Internacao(String.valueOf(outra.getId()), outra.getDataEntrada().atStartOfDay(),
@@ -92,7 +92,7 @@ public class InternacaoServico {
             }
         }
         if (registro.getDataEfetivaAlta() != null) {
-            vagas = new Atendimento.Quarto(quarto.getNumeroId(), quarto.getAndar(), quarto.getCapacidadeMax());
+            vagas = new Atendimento.Quarto(numeroQuarto, quarto.getAndar(), quarto.getCapacidadeMax());
         }
         Atendimento.Internacao internacao = new Atendimento.Internacao(String.valueOf(registro.getId()),
                 registro.getDataEntrada().atStartOfDay(), registro.getDataPrevistaAlta().atStartOfDay(),
@@ -105,7 +105,7 @@ public class InternacaoServico {
         quarto.setOcupacaoAtual(repositorio.findByQuartoNumeroIdAndDataEfetivaAltaIsNull(quarto.getNumeroId()).size());
     }
 
-    private Quarto bloquearQuarto(Integer id) {
+    private Quarto bloquearQuarto(String id) {
         return quartos.buscarParaAtualizar(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("quarto não encontrado: " + id));
     }
@@ -121,6 +121,7 @@ public class InternacaoServico {
         }
         registro.setDataEntrada(dados.dataEntrada());
         registro.setDataPrevistaAlta(dados.dataPrevistaAlta());
+        registro.setMotivo(dados.motivo());
         boolean internado = registro.getId() == null
                 ? repositorio.existsByPacienteIdAndDataEfetivaAltaIsNull(dados.pacienteId())
                 : repositorio.existsByPacienteIdAndDataEfetivaAltaIsNullAndIdNot(dados.pacienteId(), registro.getId());

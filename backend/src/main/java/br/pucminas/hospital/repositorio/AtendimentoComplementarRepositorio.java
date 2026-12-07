@@ -1,10 +1,19 @@
 package br.pucminas.hospital.repositorio;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.mongodb.repository.MongoRepository;
+
 import br.pucminas.hospital.modelo.AtendimentoComplementar;
-import org.springframework.data.jpa.repository.JpaRepository;
-public interface AtendimentoComplementarRepositorio extends JpaRepository<AtendimentoComplementar, Long> {
-    java.util.List<AtendimentoComplementar> findByTipo(String tipo);
-    java.util.List<AtendimentoComplementar> findByPacienteId(Long pacienteId);
-    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
-    @org.springframework.data.jpa.repository.Query("select registro from AtendimentoComplementar registro where registro.id = :id")
-    java.util.Optional<AtendimentoComplementar> buscarParaAtualizar(@org.springframework.data.repository.query.Param("id") Long id);
+
+public interface AtendimentoComplementarRepositorio extends MongoRepository<AtendimentoComplementar, String> {
+
+    List<AtendimentoComplementar> findByTipo(String tipo);
+
+    List<AtendimentoComplementar> findByPacienteId(String pacienteId);
+
+    default Optional<AtendimentoComplementar> buscarParaAtualizar(String id) {
+        return findById(id);
+    }
 }

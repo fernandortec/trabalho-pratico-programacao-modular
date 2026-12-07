@@ -1,45 +1,62 @@
 package br.pucminas.hospital.modelo;
 
-import jakarta.persistence.*;
+import java.time.LocalDateTime;
 
-@Entity
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Version;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.DocumentReference;
+
+@Document(collection = "observacoes")
 public class ObservacaoRegistro {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    public Long getId() { return id; }
-    @ManyToOne(optional = false)
+
+    @Id
+    private String id;
+
+    @DocumentReference
     private Paciente paciente;
-    public Paciente getPaciente() { return paciente; }
-    public void setPaciente(Paciente paciente) { this.paciente = paciente; }
-    @ManyToOne(optional = false)
+
+    @DocumentReference
     private ProfissionalSaude autor;
-    public ProfissionalSaude getAutor() { return autor; }
-    public void setAutor(ProfissionalSaude autor) { this.autor = autor; }
-    @ManyToOne
+
+    @DocumentReference
     private Consulta consulta;
-    public Consulta getConsulta() { return consulta; }
-    public void setConsulta(Consulta consulta) { this.consulta = consulta; }
-    @ManyToOne
+
+    @DocumentReference
     private Internacao internacao;
-    public Internacao getInternacao() { return internacao; }
-    public void setInternacao(Internacao internacao) { this.internacao = internacao; }
-    @ManyToOne
+
+    @DocumentReference
     private AtendimentoComplementar atendimento;
-    public AtendimentoComplementar getAtendimento() { return atendimento; }
-    public void setAtendimento(AtendimentoComplementar atendimento) { this.atendimento = atendimento; }
+
     private String titulo;
-    public String getTitulo() { return titulo; }
-    public void setTitulo(String titulo) { this.titulo = titulo; }
-    @Column(length = 5000)
+
     private String descricao;
-    public String getDescricao() { return descricao; }
-    public void setDescricao(String descricao) { this.descricao = descricao; }
+
     private String fase;
-    public String getFase() { return fase; }
-    public void setFase(String fase) { this.fase = fase; }
-    private java.time.LocalDateTime dataHora;
-    public java.time.LocalDateTime getDataHora() { return dataHora; }
-    public void setDataHora(java.time.LocalDateTime dataHora) { this.dataHora = dataHora; }
+
+    private LocalDateTime dataHora;
+
     @Version
     private Long versao;
+
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
+    public Paciente getPaciente() { return paciente; }
+    public void setPaciente(Paciente paciente) { this.paciente = paciente; }
+    public ProfissionalSaude getAutor() { return autor; }
+    public void setAutor(ProfissionalSaude autor) { this.autor = autor; }
+    public Consulta getConsulta() { return consulta; }
+    public void setConsulta(Consulta consulta) { this.consulta = consulta; }
+    public Internacao getInternacao() { return internacao; }
+    public void setInternacao(Internacao internacao) { this.internacao = internacao; }
+    public AtendimentoComplementar getAtendimento() { return atendimento; }
+    public void setAtendimento(AtendimentoComplementar atendimento) { this.atendimento = atendimento; }
+    public String getTitulo() { return titulo; }
+    public void setTitulo(String titulo) { this.titulo = titulo; }
+    public String getDescricao() { return descricao; }
+    public void setDescricao(String descricao) { this.descricao = descricao; }
+    public String getFase() { return fase; }
+    public void setFase(String fase) { this.fase = fase; }
+    public LocalDateTime getDataHora() { return dataHora; }
+    public void setDataHora(LocalDateTime dataHora) { this.dataHora = dataHora; }
 }

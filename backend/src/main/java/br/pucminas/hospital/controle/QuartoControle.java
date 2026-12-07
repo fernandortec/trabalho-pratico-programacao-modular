@@ -33,7 +33,7 @@ public class QuartoControle {
     }
 
     @GetMapping("/{numeroId}")
-    public Quarto buscarPorId(@PathVariable Integer numeroId) {
+    public Quarto buscarPorId(@PathVariable String numeroId) {
         return servico.buscarPorId(numeroId);
     }
 
@@ -44,13 +44,13 @@ public class QuartoControle {
     }
 
     @PutMapping("/{numeroId}")
-    public Quarto atualizar(@PathVariable Integer numeroId, @Valid @RequestBody Quarto quarto) {
+    public Quarto atualizar(@PathVariable String numeroId, @Valid @RequestBody Quarto quarto) {
         return servico.atualizar(numeroId, quarto);
     }
 
     @DeleteMapping("/{numeroId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void remover(@PathVariable Integer numeroId) {
+    public void remover(@PathVariable String numeroId) {
         servico.remover(numeroId);
     }
 }
