@@ -1,5 +1,6 @@
 package br.pucminas.hospital.servico;
 
+import EXCECOES.ProfissionalIncompativelException;
 import br.pucminas.hospital.dto.EncaminhamentoRequisicao;
 import br.pucminas.hospital.dto.ObservacaoRequisicao;
 import br.pucminas.hospital.modelo.*;
@@ -111,7 +112,8 @@ public class ProntuarioServico {
         ProfissionalSaude solicitante = profissionais.buscarPorId(dados.profissionalId());
         PESSOAS.Profissional profissional = conversor.profissional(solicitante);
         if (!(profissional instanceof PESSOAS.MedicoClinicoGeral clinico)) {
-            throw new IllegalArgumentException("Somente clínico geral pode emitir encaminhamento.");
+            throw new ProfissionalIncompativelException("O profissional " + solicitante.getNome()
+                    + " não é clínico geral e não pode emitir encaminhamento.");
         }
         PESSOAS.Encaminhamento encaminhamento = clinico.emitirEncaminhamento(conversor.paciente(paciente),
                 dados.area(), dados.motivo());
@@ -119,7 +121,8 @@ public class ProntuarioServico {
         if (dados.especialistaId() != null) {
             ProfissionalSaude destino = profissionais.buscarPorId(dados.especialistaId());
             if (!(conversor.profissional(destino) instanceof PESSOAS.MedicoEspecialista especialista)) {
-                throw new IllegalArgumentException("Destino deve ser um médico especialista.");
+                throw new ProfissionalIncompativelException("O profissional " + destino.getNome()
+                        + " não é médico especialista e não pode receber o encaminhamento.");
             }
             encaminhamento.setEspecialistaDestino(especialista);
             registro.setEspecialista(destino);

@@ -1,5 +1,6 @@
 package Atendimento;
 
+import EXCECOES.ProfissionalIncompativelException;
 import PESSOAS.Paciente;
 import PESSOAS.MedicoCirurgiao;
 import PESSOAS.Profissional;
@@ -21,12 +22,14 @@ public class ProcedimentoCirurgico extends Atendimento {
     public ProcedimentoCirurgico(String id, Paciente paciente, Profissional profissional,
             AreaAtuacaoCirurgica tipoCirurgia, String descricao, LocalDateTime dataHoraPrevista) {
         super(id, paciente, profissional);
-        this.tipoCirurgia = tipoCirurgia;
-        if (descricao == null || descricao.isBlank() || dataHoraPrevista == null
-                || tipoCirurgia == null || !(profissional instanceof MedicoCirurgiao cirurgiao)
-                || cirurgiao.getAreaCirurgia() != tipoCirurgia) {
-            throw new IllegalArgumentException("Cirurgia exige descrição, data prevista e cirurgião da área solicitada.");
+        if (descricao == null || descricao.isBlank() || dataHoraPrevista == null || tipoCirurgia == null) {
+            throw new IllegalArgumentException("Cirurgia exige descrição, data prevista e tipo de cirurgia.");
         }
+        if (!(profissional instanceof MedicoCirurgiao cirurgiao) || cirurgiao.getAreaCirurgia() != tipoCirurgia) {
+            throw new ProfissionalIncompativelException("O profissional " + profissional.getNome()
+                    + " não é cirurgião habilitado em " + tipoCirurgia + ", área exigida pelo procedimento.");
+        }
+        this.tipoCirurgia = tipoCirurgia;
         this.descricao = descricao.trim();
         this.dataHoraPrevista = dataHoraPrevista;
     }

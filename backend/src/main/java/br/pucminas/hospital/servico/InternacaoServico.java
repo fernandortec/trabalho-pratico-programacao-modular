@@ -1,5 +1,6 @@
 package br.pucminas.hospital.servico;
 
+import EXCECOES.QuartoSemVagasException;
 import br.pucminas.hospital.dto.InternacaoRequisicao;
 import br.pucminas.hospital.excecao.RecursoNaoEncontradoException;
 import br.pucminas.hospital.modelo.Internacao;
@@ -115,7 +116,9 @@ public class InternacaoServico {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("paciente não encontrado: " + dados.pacienteId())));
         registro.setProfissional(profissionais.buscarPorId(dados.profissionalId()));
         registro.setQuarto(bloquearQuarto(dados.quartoId()));
-        if (!registro.getQuarto().isHabilitado()) throw new IllegalStateException("Quarto indisponível.");
+        if (!registro.getQuarto().isHabilitado()) {
+            throw new QuartoSemVagasException("O quarto está desabilitado e não aceita internações.");
+        }
         if (dados.dataEntrada() == null || dados.dataPrevistaAlta() == null) {
             throw new IllegalArgumentException("Entrada e alta prevista são obrigatórias.");
         }

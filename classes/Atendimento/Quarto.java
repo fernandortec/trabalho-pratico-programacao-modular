@@ -1,5 +1,7 @@
 package Atendimento;
 
+import EXCECOES.QuartoSemVagasException;
+
 public class Quarto {
     private final int numeroId;
     private final int andar;
@@ -23,7 +25,8 @@ public class Quarto {
 
     synchronized void ocuparVaga() {
         if (!isDisponivel()) {
-            throw new IllegalStateException("Quarto lotado.");
+            throw new QuartoSemVagasException("O quarto não possui vagas disponíveis: capacidade máxima de "
+                    + capacidadeMax + " paciente(s) atingida.");
         }
         ocupacaoAtual++;
     }

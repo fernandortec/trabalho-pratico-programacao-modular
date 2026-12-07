@@ -1,6 +1,7 @@
 package Atendimento;
 
 import PESSOAS.Paciente;
+import EXCECOES.ProfissionalIncompativelException;
 import PESSOAS.MedicoClinicoGeral;
 import PESSOAS.Profissional;
 import java.time.LocalDateTime;
@@ -10,7 +11,8 @@ public class ConsultaRotina extends Consulta {
             LocalDateTime dataHora, String motivo) {
         super(id, paciente, profissional, dataHora, motivo);
         if (!(profissional instanceof MedicoClinicoGeral)) {
-            throw new IllegalArgumentException("Consulta de rotina exige clínico geral.");
+            throw new ProfissionalIncompativelException("O profissional " + profissional.getNome()
+                    + " não é clínico geral, perfil exigido pela consulta de rotina.");
         }
     }
 

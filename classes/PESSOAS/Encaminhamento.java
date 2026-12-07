@@ -1,6 +1,7 @@
 package PESSOAS;
 
 import ENUMS.AreaAtuacao;
+import EXCECOES.ProfissionalIncompativelException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -73,7 +74,7 @@ public class Encaminhamento {
 
     public void setEspecialistaDestino(MedicoEspecialista especialistaDestino) {
         if (especialistaDestino != null && especialistaDestino.getArea() != this.especialidadeRecomendada) {
-            throw new IllegalArgumentException("O médico especialista selecionado (" + especialistaDestino.getArea()
+            throw new ProfissionalIncompativelException("O médico especialista selecionado (" + especialistaDestino.getArea()
                     + ") não atende à especialidade do encaminhamento (" + this.especialidadeRecomendada + ").");
         }
         this.especialistaDestino = especialistaDestino;

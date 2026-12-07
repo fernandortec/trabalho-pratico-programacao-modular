@@ -74,4 +74,14 @@ Use `GET /cirurgias`, `GET /cirurgias/{id}`, `PATCH /cirurgias/{id}/iniciar`, `/
 
 O solicitante deve ser clínico geral. `especialistaId` é opcional; quando informado, deve corresponder à área. O encaminhamento aparece no histórico do paciente.
 
+## Tratamento de exceções
+
+As exceções de regra de negócio ficam em `classes/EXCECOES` e o `TratadorDeErros` transforma cada uma em resposta HTTP, com o corpo `{"mensagem": "...", "detalhes": []}`.
+
+| Exceção | Quando é lançada | Resposta |
+| --- | --- | --- |
+| `AtendimentoIndisponivelException` | profissional ou paciente já tem consulta aberta no mesmo horário | `409` |
+| `ProfissionalIncompativelException` | profissional sem a especialidade ou habilitação exigida: consulta de rotina, consulta especializada, cirurgia ou encaminhamento | `400` |
+| `QuartoSemVagasException` | internação em quarto lotado ou desabilitado | `409` |
+
 Dados inválidos retornam `400`, registros inexistentes `404` e conflitos de estado, agenda ou ocupação `409`.
