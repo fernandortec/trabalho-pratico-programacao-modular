@@ -7,6 +7,8 @@ import Atendimento.Quarto;
 import ENUMS.AreaAtuacao;
 import ENUMS.AreaAtuacaoCirurgica;
 import ENUMS.PrioridadeAtendimento;
+import EXCECOES.ProfissionalIncompativelException;
+import EXCECOES.QuartoSemVagasException;
 import PESSOAS.MedicoCirurgiao;
 import PESSOAS.MedicoClinicoGeral;
 import PESSOAS.MedicoEspecialista;
@@ -67,5 +69,22 @@ public class Main {
         System.out.println("Emergência: " + emergencia.getSituacao());
         System.out.println("Cirurgia: " + procedimento.getSituacao());
         System.out.println("Quarto disponível após a alta: " + quarto.isDisponivel());
+
+        // tratamento das exceções de regra de negócio
+        // (o conflito de horário, AtendimentoIndisponivelException, é verificado pela API, que conhece a agenda)
+        try {
+            new ConsultaEspecializada("CON-03", paciente, especialista, agora.plusDays(2),
+                    "Avaliação ortopédica", AreaAtuacao.ORTOPEDIA);
+        } catch (ProfissionalIncompativelException excecao) {
+            System.out.println("Profissional incompatível: " + excecao.getMessage());
+        }
+
+        Quarto quartoPequeno = new Quarto(102, 1, 1);
+        new Internacao("INT-02", agora, agora.plusDays(1), paciente, clinico, quartoPequeno);
+        try {
+            new Internacao("INT-03", agora, agora.plusDays(1), paciente, clinico, quartoPequeno);
+        } catch (QuartoSemVagasException excecao) {
+            System.out.println("Quarto sem vagas: " + excecao.getMessage());
+        }
     }
 }

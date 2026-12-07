@@ -2,6 +2,7 @@ package Atendimento;
 
 import ENUMS.AreaAtuacao;
 import ENUMS.SituacaoConsulta;
+import EXCECOES.ProfissionalIncompativelException;
 import PESSOAS.MedicoEspecialista;
 import PESSOAS.Paciente;
 import PESSOAS.Profissional;
@@ -18,6 +19,13 @@ public class AtendimentoEspecializado extends Atendimento {
                                    LocalDateTime dataHora, SituacaoConsulta situacao,
                                    AreaAtuacao area) {
         super(id, paciente, profissional);
+        if (area == null) {
+            throw new IllegalArgumentException("A área do atendimento especializado é obrigatória.");
+        }
+        if (!(profissional instanceof MedicoEspecialista especialista) || especialista.getArea() != area) {
+            throw new ProfissionalIncompativelException("O profissional " + profissional.getNome()
+                    + " não é especialista em " + area + ", área exigida pelo atendimento.");
+        }
         this.area = area;
         this.dataHora = dataHora;
         this.situacao = situacao;

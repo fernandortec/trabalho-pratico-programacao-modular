@@ -1,6 +1,7 @@
 package br.pucminas.hospital.servico;
 
 import ENUMS.SituacaoConsulta;
+import EXCECOES.AtendimentoIndisponivelException;
 import PESSOAS.MedicoEspecialista;
 import br.pucminas.hospital.dto.ConsultaRequisicao;
 import br.pucminas.hospital.excecao.RecursoNaoEncontradoException;
@@ -84,12 +85,20 @@ public class ConsultaServico {
         consulta.setArea(dados.area() != null ? dados.area()
                 : profissional instanceof MedicoEspecialista especialista ? especialista.getArea() : null);
         conversor.consulta(consulta);
-        boolean conflito = repositorio.findByDataHora(dados.dataHora()).stream().anyMatch(outra ->
-                !java.util.Objects.equals(outra.getId(), consulta.getId())
-                && (outra.getSituacao() == SituacaoConsulta.AGENDADA || outra.getSituacao() == SituacaoConsulta.CONFIRMADA
-                    || outra.getSituacao() == SituacaoConsulta.EM_ATENDIMENTO)
-                && (outra.getPaciente().getId().equals(dados.pacienteId())
-                    || outra.getProfissional().getId().equals(dados.profissionalId())));
-        if (conflito) throw new IllegalStateException("Paciente ou profissional já possui consulta neste horário.");
+        // consultas que ainda ocupam o horário (as canceladas, concluídas e faltas não contam)
+        List<Consulta> noMesmoHorario = repositorio.findByDataHora(dados.dataHora()).stream()
+                .filter(outra -> !java.util.Objects.equals(outra.getId(), consulta.getId()))
+                .filter(outra -> outra.getSituacao() == SituacaoConsulta.AGENDADA
+                        || outra.getSituacao() == SituacaoConsulta.CONFIRMADA
+                        || outra.getSituacao() == SituacaoConsulta.EM_ATENDIMENTO)
+                .toList();
+        if (noMesmoHorario.stream().anyMatch(outra -> outra.getProfissional().getId().equals(dados.profissionalId()))) {
+            throw new AtendimentoIndisponivelException("O profissional " + consulta.getProfissional().getNome()
+                    + " já possui um atendimento neste horário.");
+        }
+        if (noMesmoHorario.stream().anyMatch(outra -> outra.getPaciente().getId().equals(dados.pacienteId()))) {
+            throw new AtendimentoIndisponivelException("O paciente " + consulta.getPaciente().getNome()
+                    + " já possui um atendimento neste horário.");
+        }
     }
 }

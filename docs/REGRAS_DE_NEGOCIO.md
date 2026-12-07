@@ -50,7 +50,7 @@ As principais frentes abordadas são:
 | :--- | :--- | :--- | :--- |
 | **RN-ATD-01** | **Herança Comum e Validação Polimórfica** | Todas as modalidades de atendimento derivam de uma classe base comum (`Atendimento`), compartilhando `id`, `paciente`, `profissional` e `observacoes`. `Consulta` acrescenta data, motivo e situação. Cada modalidade implementa `validarCondicoes()`. | Impedir instanciação inconsistente no domínio. |
 | **RN-ATD-02** | **Requisitos da Consulta de Rotina** | Exige data, horário, paciente cadastrado, médico responsável (clínico geral habilitado) e motivo do atendimento. O registro de observações clínicas finais é permitido apenas após o início ou realização da consulta. | Disparar erro de dados obrigatórios ausentes. |
-| **RN-ATD-03** | **Compatibilidade Estrita na Consulta Especializada** | A consulta especializada exige a indicação de uma `AreaAtuacao`. O profissional atribuído deve ser um `MedicoEspecialista` e a sua área de atuação deve ser **rigorosamente idêntica** à especialidade solicitada. | Disparar `IllegalArgumentException` (ex: cardiologista não pode atender consulta de ortopedia). |
+| **RN-ATD-03** | **Compatibilidade Estrita na Consulta Especializada** | A consulta especializada exige a indicação de uma `AreaAtuacao`. O profissional atribuído deve ser um `MedicoEspecialista` e a sua área de atuação deve ser **rigorosamente idêntica** à especialidade solicitada. | Disparar `ProfissionalIncompativelException` (ex: cardiologista não pode atender consulta de ortopedia). |
 | **RN-ATD-04** | **Classificação de Prioridade na Emergência** | Todo atendimento de emergência exige triagem imediata com classificação de risco pré-definida via enum `PrioridadeAtendimento`: `BAIXA`, `MODERADA`, `ALTA` ou `CRITICA`. | Bloquear triagem sem nível de prioridade. |
 | **RN-ATD-05** | **Gestão da Fila de Emergência** | Atendimentos de emergência possuem ciclo próprio (`AGUARDANDO`, `EM_ATENDIMENTO`, `CONCLUIDO`), viabilizando a ordenação dos pacientes que ainda aguardam avaliação por grau de urgência. | O domínio expõe prioridade, chegada e situação para consulta. Ordenação de uma fila é uma extensão documental, não exigida explicitamente no PDF e não implementada nesta etapa. |
 
@@ -60,7 +60,7 @@ As principais frentes abordadas são:
 
 | Código | Nome da Regra | Descrição e Validação | Ação em Caso de Violação |
 | :--- | :--- | :--- | :--- |
-| **RN-CIR-01** | **Cirurgião Habilitado e Compatível** | O procedimento cirúrgico deve estar associado a um paciente e a um `MedicoCirurgiao` cuja área cirúrgica seja compatível com o tipo de cirurgia (`tipoCirurgia`). | Disparar erro de cirurgião não habilitado para a intervenção. |
+| **RN-CIR-01** | **Cirurgião Habilitado e Compatível** | O procedimento cirúrgico deve estar associado a um paciente e a um `MedicoCirurgiao` cuja área cirúrgica seja compatível com o tipo de cirurgia (`tipoCirurgia`). | Disparar `ProfissionalIncompativelException` (cirurgião não habilitado para a intervenção). |
 | **RN-CIR-02** | **Datas Previstas e Efetivas** | Deve possuir data e horário previstos para a realização. A data e o horário efetivos só podem ser registrados no momento em que a cirurgia for efetivamente iniciada. | Impedir preenchimento de data efetiva prévia à execução. |
 | **RN-CIR-03** | **Observações Pré e Pós-Operatórias** | Observações pré-operatórias podem ser cadastradas antes ou durante o preparo cirúrgico. Observações pós-operatórias **só podem ser registradas se o procedimento estiver em andamento ou concluído**. | Bloquear adição de laudo pós-operatório em cirurgia não iniciada. |
 | **RN-CIR-04** | **Restrição de Conclusão de Cirurgia** | **Não será permitido registrar um procedimento como CONCLUÍDO se ele não tiver sido previamente INICIADO (estado `EM_ANDAMENTO`).** É expressamente proibida a transição direta de `AGENDADO` para `CONCLUIDO`. | Disparar `IllegalStateException` com mensagem de transição inválida. |
@@ -83,7 +83,7 @@ As principais frentes abordadas são:
 | Código | Nome da Regra | Descrição e Validação | Ação em Caso de Violação |
 | :--- | :--- | :--- | :--- |
 | **RN-PAC-01** | **Integridade Cadastral do Paciente** | O cadastro da API valida CPF, nome e data de nascimento. Essa validação cadastral não foi transferida para `PESSOAS.Paciente` nesta etapa. | Rejeitar persistência do paciente. |
-| **RN-QRT-01** | **Disponibilidade de Quarto na Internação** | Uma internação só pode ser realizada se o quarto selecionado possuir leito vago (capacidade máxima não atingida; `isDisponivel()` é calculado pela ocupação). | Disparar erro de quarto indisponível ou lotado. |
+| **RN-QRT-01** | **Disponibilidade de Quarto na Internação** | Uma internação só pode ser realizada se o quarto selecionado possuir leito vago (capacidade máxima não atingida; `isDisponivel()` é calculado pela ocupação). | Disparar `QuartoSemVagasException` (quarto lotado ou desabilitado). |
 | **RN-QRT-02** | **Liberação de Vaga na Alta Hospitalar** | Ao registrar a `dataEfetivaAlta` da internação, a vaga do quarto é imediatamente liberada, atualizando a disponibilidade do leito. | Atualização automática do estado do quarto. |
 | **RN-QRT-03** | **Coerência Temporal de Internação** | A data prevista de alta deve ser posterior ou igual à data de entrada. A data efetiva de alta não pode ser anterior à data de entrada. | Disparar erro de intervalo de datas inválido. |
 
@@ -159,8 +159,11 @@ Os exemplos executáveis estão em `classes/Main.java` e os testes em
 situação, data efetiva ou listas de observações foram removidas dos construtores de
 atendimentos e internações. Os estados iniciais são definidos internamente.
 
-- `IllegalArgumentException`: dados obrigatórios ausentes, especialidade incompatível ou datas inválidas.
-- `IllegalStateException`: transição incompatível, quarto lotado ou operação após alta.
+- `IllegalArgumentException`: dados obrigatórios ausentes ou datas inválidas.
+- `IllegalStateException`: transição incompatível ou operação após alta.
+- `ProfissionalIncompativelException`: profissional sem a especialidade ou habilitação exigida pela consulta, cirurgia ou encaminhamento.
+- `QuartoSemVagasException`: internação em quarto sem vaga disponível.
+- `AtendimentoIndisponivelException`: profissional ou paciente já tem consulta no mesmo horário; é lançada pela API, que conhece a agenda.
 - Operações rejeitadas não alteram estado, ocupação ou histórico.
 - CRM único e filtro por especialidade continuam no cadastro do backend; não há registro estático global no domínio.
 - O backend ainda precisa traduzir as exceções do domínio e usar essas classes antes de anunciar as regras como disponíveis na API.

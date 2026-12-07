@@ -2,6 +2,9 @@ package br.pucminas.hospital.excecao;
 
 import java.util.List;
 
+import EXCECOES.AtendimentoIndisponivelException;
+import EXCECOES.ProfissionalIncompativelException;
+import EXCECOES.QuartoSemVagasException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -34,6 +37,27 @@ public class TratadorDeErros {
     public ResponseEntity<ErroResposta> tratarArgumentoInvalido(IllegalArgumentException excecao) {
         ErroResposta corpo = new ErroResposta(excecao.getMessage(), List.of());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(corpo);
+    }
+
+    // profissional sem a especialidade ou habilitação exigida pelo atendimento -> 400
+    @ExceptionHandler(ProfissionalIncompativelException.class)
+    public ResponseEntity<ErroResposta> tratarProfissionalIncompativel(ProfissionalIncompativelException excecao) {
+        ErroResposta corpo = new ErroResposta(excecao.getMessage(), List.of());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(corpo);
+    }
+
+    // profissional ou paciente já ocupado no horário pedido -> 409
+    @ExceptionHandler(AtendimentoIndisponivelException.class)
+    public ResponseEntity<ErroResposta> tratarAtendimentoIndisponivel(AtendimentoIndisponivelException excecao) {
+        ErroResposta corpo = new ErroResposta(excecao.getMessage(), List.of());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(corpo);
+    }
+
+    // quarto lotado ou desabilitado na hora de internar -> 409
+    @ExceptionHandler(QuartoSemVagasException.class)
+    public ResponseEntity<ErroResposta> tratarQuartoSemVagas(QuartoSemVagasException excecao) {
+        ErroResposta corpo = new ErroResposta(excecao.getMessage(), List.of());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(corpo);
     }
 
     // violação de unicidade (CRM ou CPF duplicado) -> 409
