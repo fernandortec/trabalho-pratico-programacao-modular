@@ -4,6 +4,7 @@ import type {
   ConsultaRequisicaoDto,
   ErroRespostaDto,
   HistoricoRespostaDto,
+  IndicadoresDto,
   InternacaoDto,
   InternacaoRequisicaoDto,
   PacienteDto,
@@ -152,5 +153,14 @@ export const hospitalApi = {
         method: 'PATCH',
         body: JSON.stringify(dados),
       }),
+  },
+  indicadores: {
+    gerar: (inicio?: string, fim?: string) => {
+      const params = new URLSearchParams()
+      if (inicio) params.set('inicio', inicio)
+      if (fim) params.set('fim', fim)
+      const query = params.toString()
+      return request<IndicadoresDto>(`/indicadores${query ? `?${query}` : ''}`)
+    },
   },
 }
