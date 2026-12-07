@@ -43,7 +43,7 @@ class MongoConexaoTest {
     @Test
     void deveConectarNoClusterMongoDbComPing() {
         Document resultado = mongoTemplate.executeCommand(new Document("ping", 1));
-        assertEquals(1.0, resultado.getDouble("ok"));
+        assertEquals(1, ((Number) resultado.get("ok")).intValue());
     }
 
     @Test

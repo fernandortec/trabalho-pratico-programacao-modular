@@ -112,7 +112,9 @@ public class ProcedimentoCirurgico extends Atendimento {
 
     @Override
     public Observacao registrarObservacao(Profissional autor, String texto) {
-        return situacao == SituacaoProcedimento.AGENDADO
-                ? registrarObservacaoPre(autor, texto) : registrarObservacaoPos(autor, texto);
+        if (situacao == SituacaoProcedimento.AGENDADO) {
+            return registrarObservacaoPre(autor, texto);
+        }
+        return registrarObservacaoPos(autor, texto);
     }
 }

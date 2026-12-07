@@ -142,7 +142,10 @@ class IntegracaoDominioTest {
         assertEquals("POS_OPERATORIA", depois.get("fase").asText());
         JsonNode concluida = enviar("PATCH", "/cirurgias/" + cirurgia + "/concluir", null, 200);
         assertEquals("CONCLUIDO", concluida.get("situacao").asText());
-        assertEquals(dataEfetiva, concluida.get("dataHoraEfetiva").asText());
+        assertEquals(
+                LocalDateTime.parse(dataEfetiva).truncatedTo(java.time.temporal.ChronoUnit.MILLIS),
+                LocalDateTime.parse(concluida.get("dataHoraEfetiva").asText())
+                        .truncatedTo(java.time.temporal.ChronoUnit.MILLIS));
     }
 
     @Test
