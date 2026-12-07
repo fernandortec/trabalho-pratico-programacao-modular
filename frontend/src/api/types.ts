@@ -136,6 +136,27 @@ export type HistoricoRespostaDto = {
   encaminhamentos: unknown[]
 }
 
+export type AtendimentosProfissionalDto = {
+  profissionalId: string
+  nome: string
+  especialidade: string | null
+  consultas: number
+  emergencias: number
+  cirurgias: number
+  total: number
+}
+
+export type IndicadoresDto = {
+  inicio: string | null
+  fim: string | null
+  totalConsultas: number
+  totalEmergencias: number
+  totalCirurgias: number
+  consultasPorModalidade: Record<string, number>
+  consultasPorTipo: Record<string, number>
+  atendimentosPorProfissional: AtendimentosProfissionalDto[]
+}
+
 export type Patient = {
   id: string
   name: string

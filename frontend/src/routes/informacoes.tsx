@@ -2,7 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { hospitalApi } from '../api/client'
 import { mapAppointment, mapHospitalization } from '../api/mappers'
-import type { Appointment, Hospitalization } from '../api/types'
+import type { Appointment, Hospitalization, IndicadoresDto } from '../api/types'
 import {
   formatDate,
   professionalName,
@@ -14,6 +14,21 @@ import {
 
 export const Route = createFileRoute('/informacoes')({ component: Informacoes })
 
+const firstDayOfMonth = () => {
+  const date = new Date()
+  return new Date(date.getFullYear(), date.getMonth(), 1).toLocaleDateString(
+    'en-CA',
+  )
+}
+const lastDayOfMonth = () => {
+  const date = new Date()
+  return new Date(
+    date.getFullYear(),
+    date.getMonth() + 1,
+    0,
+  ).toLocaleDateString('en-CA')
+}
+
 function Informacoes() {
   const { data, loading } = useHospital()
   const [selectedId, setSelectedId] = useState('')
@@ -22,6 +37,10 @@ function Informacoes() {
   )
   const [historyStays, setHistoryStays] = useState<Hospitalization[]>([])
   const [loadingHistory, setLoadingHistory] = useState(false)
+  const [periodStart, setPeriodStart] = useState(firstDayOfMonth)
+  const [periodEnd, setPeriodEnd] = useState(lastDayOfMonth)
+  const [indicators, setIndicators] = useState<IndicadoresDto | null>(null)
+  const [indicatorsError, setIndicatorsError] = useState('')
 
   const patient =
     data.patients.find((item) => item.id === selectedId) ?? data.patients[0]
@@ -59,6 +78,34 @@ function Informacoes() {
       active = false
     }
   }, [patient?.id, data.appointments, data.hospitalizations])
+
+  useEffect(() => {
+    if (periodStart && periodEnd && periodStart > periodEnd) {
+      setIndicators(null)
+      setIndicatorsError('A data inicial não pode ser posterior à final.')
+      return
+    }
+    let active = true
+    hospitalApi.indicadores
+      .gerar(periodStart, periodEnd)
+      .then((res) => {
+        if (!active) return
+        setIndicators(res)
+        setIndicatorsError('')
+      })
+      .catch((err) => {
+        if (!active) return
+        setIndicators(null)
+        setIndicatorsError(
+          err instanceof Error
+            ? err.message
+            : 'Não foi possível carregar os indicadores.',
+        )
+      })
+    return () => {
+      active = false
+    }
+  }, [periodStart, periodEnd, data.appointments])
 
   const patientAppointments = [...historyAppointments].sort((a, b) =>
     `${b.date}${b.time}`.localeCompare(`${a.date}${a.time}`),
@@ -274,6 +321,93 @@ function Informacoes() {
                 </div>
                 <small>{Math.max(0, beds - occupied)} leitos disponíveis</small>
               </div>
+            </div>
+          </section>
+          <section className="panel">
+            <div className="panel-header">
+              <div>
+                <h2>Indicadores do período</h2>
+                <p>Consultas por modalidade e atendimentos por profissional</p>
+              </div>
+            </div>
+            <div className="panel-body">
+              <div className="form-grid">
+                <label className="form-field">
+                  <span>De</span>
+                  <input
+                    type="date"
+                    value={periodStart}
+                    onChange={(event) => setPeriodStart(event.target.value)}
+                  />
+                </label>
+                <label className="form-field">
+                  <span>Até</span>
+                  <input
+                    type="date"
+                    value={periodEnd}
+                    onChange={(event) => setPeriodEnd(event.target.value)}
+                  />
+                </label>
+              </div>
+              {indicatorsError && (
+                <div className="inline-notice error">{indicatorsError}</div>
+              )}
+              {indicators && (
+                <>
+                  <div className="detail-list">
+                    <div className="detail-row">
+                      <span>Consultas no período</span>
+                      <strong>{indicators.totalConsultas}</strong>
+                    </div>
+                    {Object.entries(indicators.consultasPorModalidade).map(
+                      ([modalidade, total]) => (
+                        <div className="detail-row" key={modalidade}>
+                          <span>Modalidade · {modalidade}</span>
+                          <strong>{total}</strong>
+                        </div>
+                      ),
+                    )}
+                    {Object.entries(indicators.consultasPorTipo).map(
+                      ([tipo, total]) => (
+                        <div className="detail-row" key={tipo}>
+                          <span>Tipo · {tipo}</span>
+                          <strong>{total}</strong>
+                        </div>
+                      ),
+                    )}
+                    <div className="detail-row">
+                      <span>Emergências no período</span>
+                      <strong>{indicators.totalEmergencias}</strong>
+                    </div>
+                    <div className="detail-row">
+                      <span>Cirurgias no período</span>
+                      <strong>{indicators.totalCirurgias}</strong>
+                    </div>
+                  </div>
+                  <div className="history-heading">
+                    <h3>Atendimentos por profissional</h3>
+                  </div>
+                  <div className="detail-list">
+                    {indicators.atendimentosPorProfissional.map((item) => (
+                      <div className="detail-row" key={item.profissionalId}>
+                        <span>
+                          {item.nome}
+                          <small className="sub-cell">
+                            {item.consultas} consulta(s) · {item.emergencias}{' '}
+                            emergência(s) · {item.cirurgias} cirurgia(s)
+                          </small>
+                        </span>
+                        <strong>{item.total}</strong>
+                      </div>
+                    ))}
+                    {indicators.atendimentosPorProfissional.length === 0 && (
+                      <div className="empty-state">
+                        <strong>Nenhum profissional cadastrado</strong>
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
           </section>
           <section className="panel resources-panel">
