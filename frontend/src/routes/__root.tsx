@@ -7,6 +7,8 @@ const navigation = [
   { to: '/pacientes', label: 'Pacientes', icon: '♙' },
   { to: '/profissionais', label: 'Profissionais', icon: '⚕' },
   { to: '/consultas', label: 'Consultas', icon: '▦' },
+  { to: '/emergencias', label: 'Emergências', icon: '✚' },
+  { to: '/cirurgias', label: 'Cirurgias', icon: '✂' },
   { to: '/internacoes', label: 'Internações', icon: '▣' },
   { to: '/quartos', label: 'Quartos', icon: '⌂' },
   { to: '/informacoes', label: 'Informações', icon: '≋' },

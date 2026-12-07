@@ -136,6 +136,39 @@ export type HistoricoRespostaDto = {
   encaminhamentos: unknown[]
 }
 
+export type PrioridadeAtendimento = 'BAIXA' | 'MODERADA' | 'ALTA' | 'CRITICA'
+
+export type AreaAtuacaoCirurgica =
+  'CIRURGIA_GERAL' | 'CIRURGIA_CARDIOVASCULAR' | 'NEUROCIRURGIA'
+
+export type AtendimentoDto = {
+  id: string
+  tipo: 'EMERGENCIA' | 'CIRURGIA'
+  paciente: PacienteDto
+  profissional: ProfissionalSaudeDto
+  dataHora: string
+  prioridade: PrioridadeAtendimento | null
+  tipoCirurgia: AreaAtuacaoCirurgica | null
+  descricao: string | null
+  situacao: string
+  dataHoraEfetiva: string | null
+}
+
+export type EmergenciaRequisicaoDto = {
+  pacienteId: string
+  profissionalId: string
+  dataHoraChegada: string
+  prioridade: PrioridadeAtendimento
+}
+
+export type CirurgiaRequisicaoDto = {
+  pacienteId: string
+  profissionalId: string
+  tipoCirurgia: AreaAtuacaoCirurgica
+  descricao: string
+  dataHoraPrevista: string
+}
+
 export type AtendimentosProfissionalDto = {
   profissionalId: string
   nome: string
