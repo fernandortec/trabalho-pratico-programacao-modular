@@ -419,11 +419,13 @@ export function SearchInput({
 
 export function StatusBadge({ children }: { children: string }) {
   const tone =
-    children === 'Concluída' || children === 'Alta'
+    children === 'Concluída' || children === 'Concluído' || children === 'Alta'
       ? 'success'
       : children === 'Cancelada'
         ? 'muted'
-        : children === 'Internado'
+        : children === 'Internado' ||
+            children === 'Aguardando' ||
+            children === 'Em andamento'
           ? 'warning'
           : 'info'
   return <span className={`status-badge ${tone}`}>{children}</span>

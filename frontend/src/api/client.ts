@@ -2,12 +2,13 @@ import type {
   AtendimentoFiltrosDto,
   AltaRequisicaoDto,
   CirurgiaDto,
+  AtendimentoDto,
   CirurgiaRequisicaoDto,
   ConsultaDto,
   ConsultaFiltrosDto,
   ConsultaRequisicaoDto,
+  EmergenciaRequisicaoDto,
   ErroRespostaDto,
-  EmergenciaDto,
   HistoricoRespostaDto,
   IndicadoresDto,
   InternacaoDto,
@@ -179,10 +180,24 @@ export const hospitalApi = {
         method: 'POST',
         body: JSON.stringify(dados),
       }),
+    alterarSituacao: (id: string, acao: 'iniciar' | 'concluir' | 'cancelar') =>
+      request<AtendimentoDto>(`/cirurgias/${id}/${acao}`, {
+        method: 'PATCH',
+      }),
   },
   emergencias: {
     listar: (filtros: AtendimentoFiltrosDto = {}) =>
-      request<EmergenciaDto[]>(`/emergencias${queryString(filtros)}`),
+      request<AtendimentoDto[]>(`/emergencias${queryString(filtros)}`),
+    criar: (dados: EmergenciaRequisicaoDto) =>
+      request<AtendimentoDto>('/emergencias', {
+        method: 'POST',
+        body: JSON.stringify(dados),
+      }),
+    alterarSituacao: (id: string, acao: 'iniciar' | 'concluir') =>
+      request<AtendimentoDto>(`/emergencias/${id}/${acao}`, {
+        method: 'PATCH',
+      }),
+  },
   },
   indicadores: {
     gerar: (inicio?: string, fim?: string) => {
