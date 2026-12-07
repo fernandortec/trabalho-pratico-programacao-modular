@@ -7,6 +7,10 @@ export type SituacaoConsulta =
   | 'NAO_COMPARECEU'
 
 export type AreaAtuacao = 'CARDIOLOGIA' | 'NEUROLOGIA' | 'ORTOPEDIA'
+export type TipoQuarto = 'INTERNACAO' | 'CIRURGIA'
+export type PrioridadeAtendimento = 'BAIXA' | 'MODERADA' | 'ALTA' | 'CRITICA'
+export type SituacaoEmergencia = 'AGUARDANDO' | 'EM_ATENDIMENTO' | 'CONCLUIDO'
+export type SituacaoProcedimento = 'AGENDADO' | 'EM_ANDAMENTO' | 'CONCLUIDO' | 'CANCELADO'
 
 export type ErroRespostaDto = {
   mensagem: string
@@ -57,6 +61,7 @@ export type QuartoDto = {
   setor: string | null
   andar: number
   capacidadeMax: number
+  tipo: TipoQuarto
   disponivel: boolean
   ocupacaoAtual: number
 }
@@ -66,7 +71,15 @@ export type QuartoRequisicaoDto = {
   setor: string
   andar?: number
   capacidadeMax: number
+  tipo?: TipoQuarto
   disponivel?: boolean
+}
+
+export type QuartoFiltrosDto = {
+  tipo?: TipoQuarto
+  disponivel?: boolean
+  dataHoraInicio?: string
+  duracaoMinutos?: number
 }
 
 export type ConsultaDto = {
@@ -87,6 +100,55 @@ export type ConsultaRequisicaoDto = {
   motivo: string
   area?: AreaAtuacao | null
   tipo?: string
+}
+
+export type ConsultaFiltrosDto = {
+  pacienteId?: string
+  profissionalId?: string
+  situacao?: SituacaoConsulta
+  ordenarPor?: 'dataHora' | 'dataHoraDesc'
+}
+
+export type AtendimentoFiltrosDto = {
+  pacienteId?: string
+  profissionalId?: string
+  situacao?: string
+  ordenarPor?: 'dataHora' | 'dataHoraDesc' | 'prioridade'
+}
+
+export type CirurgiaDto = {
+  id: string
+  tipo: 'CIRURGIA'
+  paciente: PacienteDto
+  profissional: ProfissionalSaudeDto
+  quarto: QuartoDto
+  dataHora: string
+  dataHoraFimPrevista: string
+  duracaoMinutos: number
+  tipoCirurgia: string
+  descricao: string
+  situacao: SituacaoProcedimento
+  dataHoraEfetiva: string | null
+}
+
+export type CirurgiaRequisicaoDto = {
+  pacienteId: string
+  profissionalId: string
+  quartoId: string
+  tipoCirurgia: string
+  descricao: string
+  dataHoraPrevista: string
+  duracaoMinutos?: number
+}
+
+export type EmergenciaDto = {
+  id: string
+  tipo: 'EMERGENCIA'
+  paciente: PacienteDto
+  profissional: ProfissionalSaudeDto
+  dataHora: string
+  prioridade: PrioridadeAtendimento
+  situacao: SituacaoEmergencia
 }
 
 export type InternacaoDto = {
@@ -195,6 +257,7 @@ export type Room = {
   sector: string
   floor: number
   capacity: number
+  type: TipoQuarto
   occupancy: number
   available: boolean
 }

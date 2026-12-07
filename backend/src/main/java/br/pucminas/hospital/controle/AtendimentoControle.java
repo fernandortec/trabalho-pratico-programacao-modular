@@ -13,9 +13,23 @@ public class AtendimentoControle {
     private final AtendimentoServico servico;
     public AtendimentoControle(AtendimentoServico servico) { this.servico = servico; }
     @GetMapping("/emergencias")
-    public List<AtendimentoComplementar> listarEmergencias() { return servico.listar("EMERGENCIA"); }
+    public List<AtendimentoComplementar> listarEmergencias(
+            @RequestParam(required = false) String pacienteId,
+            @RequestParam(required = false) String profissionalId,
+            @RequestParam(required = false) ENUMS.SituacaoEmergencia situacao,
+            @RequestParam(required = false) String ordenarPor) {
+        return servico.listar("EMERGENCIA", pacienteId, profissionalId,
+                situacao == null ? null : situacao.name(), ordenarPor);
+    }
     @GetMapping("/cirurgias")
-    public List<AtendimentoComplementar> listarCirurgias() { return servico.listar("CIRURGIA"); }
+    public List<AtendimentoComplementar> listarCirurgias(
+            @RequestParam(required = false) String pacienteId,
+            @RequestParam(required = false) String profissionalId,
+            @RequestParam(required = false) ENUMS.SituacaoProcedimento situacao,
+            @RequestParam(required = false) String ordenarPor) {
+        return servico.listar("CIRURGIA", pacienteId, profissionalId,
+                situacao == null ? null : situacao.name(), ordenarPor);
+    }
     @GetMapping("/emergencias/{id}")
     public AtendimentoComplementar buscarEmergencia(@PathVariable String id) { return servico.buscar(id, "EMERGENCIA"); }
     @GetMapping("/cirurgias/{id}")

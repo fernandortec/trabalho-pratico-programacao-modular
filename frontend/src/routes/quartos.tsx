@@ -6,8 +6,9 @@ import {
   patientName,
   roomOccupancy,
   useHospital,
-  type Room,
 } from '../hospital'
+import type { Room } from '../hospital'
+import type { TipoQuarto } from '../api/types'
 
 export const Route = createFileRoute('/quartos')({ component: Quartos })
 
@@ -23,21 +24,28 @@ function Quartos() {
   const { data, loading, error: loadError, saveRoom, removeRoom } = useHospital()
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<Room | null>(null)
+  const [roomType, setRoomType] = useState<TipoQuarto>('INTERNACAO')
+  const [typeFilter, setTypeFilter] = useState<'TODOS' | TipoQuarto>('TODOS')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const capacity = data.rooms.reduce((sum, room) => sum + room.capacity, 0)
-  const occupied = data.rooms.reduce(
+  const inpatientRooms = data.rooms.filter((room) => room.type === 'INTERNACAO')
+  const roomsToShow = data.rooms.filter(
+    (room) => typeFilter === 'TODOS' || room.type === typeFilter,
+  )
+  const capacity = inpatientRooms.reduce((sum, room) => sum + room.capacity, 0)
+  const occupied = inpatientRooms.reduce(
     (sum, room) => sum + roomOccupancy(data, room.id),
     0,
   )
   const available = Math.max(0, capacity - occupied)
-  const fullRooms = data.rooms.filter(
+  const fullRooms = inpatientRooms.filter(
     (room) => roomOccupancy(data, room.id) >= room.capacity,
   ).length
 
   function openForm(room?: Room) {
     setEditing(room ?? null)
+    setRoomType(room?.type ?? 'INTERNACAO')
     setError('')
     setOpen(true)
   }
@@ -47,7 +55,8 @@ function Quartos() {
     const form = new FormData(event.currentTarget)
     const nome = String(form.get('name')).trim().toUpperCase()
     const setor = String(form.get('sector'))
-    const capacidadeMax = Number(form.get('capacity'))
+    const tipo = roomType
+    const capacidadeMax = tipo === 'CIRURGIA' ? 1 : Number(form.get('capacity'))
     if (
       data.rooms.some(
         (item) =>
@@ -66,6 +75,7 @@ function Quartos() {
           setor,
           andar: editing?.floor ?? 1,
           capacidadeMax,
+          tipo,
           disponivel: true,
         },
         editing?.id,
@@ -73,7 +83,7 @@ function Quartos() {
       setNotice(
         editing
           ? 'Quarto atualizado no banco.'
-          : 'Quarto adicionado no MongoDB.',
+          : 'Quarto adicionado com sucesso.',
       )
       setOpen(false)
     } catch (err) {
@@ -168,16 +178,34 @@ function Quartos() {
       <div className="rooms-section-heading">
         <div>
           <h2>Mapa de quartos</h2>
-          <p>Ocupação calculada a partir das internações ativas.</p>
+          <p>Leitos e salas cirúrgicas têm disponibilidade controlada separadamente.</p>
         </div>
-        <span className="room-legend">
-          <i /> Disponível <i className="legend-full" /> Lotado
-        </span>
+        <div className="toolbar-inline">
+          <select
+            className="filter-select"
+            aria-label="Filtrar finalidade do quarto"
+            value={typeFilter}
+            onChange={(event) => {
+              const value = event.target.value
+              setTypeFilter(value === 'CIRURGIA' || value === 'INTERNACAO' ? value : 'TODOS')
+            }}
+          >
+            <option value="TODOS">Todos os espaços</option>
+            <option value="INTERNACAO">Leitos</option>
+            <option value="CIRURGIA">Salas cirúrgicas</option>
+          </select>
+          {typeFilter !== 'CIRURGIA' && (
+            <span className="room-legend">
+              <i /> Disponível <i className="legend-full" /> Lotado
+            </span>
+          )}
+        </div>
       </div>
       <section className="room-grid">
-        {data.rooms.map((room) => {
+        {roomsToShow.map((room) => {
           const occupiedInRoom = roomOccupancy(data, room.id)
-          const full = occupiedInRoom >= room.capacity
+          const inpatientRoom = room.type === 'INTERNACAO'
+          const full = inpatientRoom && occupiedInRoom >= room.capacity
           const patients = data.hospitalizations.filter(
             (stay) => stay.roomId === room.id && stay.status === 'Internado',
           )
@@ -193,23 +221,22 @@ function Quartos() {
                   <p>{room.sector}</p>
                 </div>
                 <span className={`bed-count ${full ? 'bed-count-full' : ''}`}>
-                  {full ? 'Lotado' : `${room.capacity - occupiedInRoom} vaga(s)`}
+                  {inpatientRoom
+                    ? full ? 'Lotado' : `${room.capacity - occupiedInRoom} vaga(s)`
+                    : 'Sala cirúrgica'}
                 </span>
               </div>
-              <div className="room-capacity-line">
-                <span>Ocupação</span>
-                <strong>
-                  {occupiedInRoom} / {room.capacity} leitos
-                </strong>
-              </div>
-              <div className="room-track">
-                <span
-                  className={full ? 'full-fill' : ''}
-                  style={{ width: `${ratio}%` }}
-                />
-              </div>
-              <div className="room-occupants">
-                {patients.length ? (
+              {inpatientRoom ? (
+                <>
+                  <div className="room-capacity-line">
+                    <span>Ocupação</span>
+                    <strong>{occupiedInRoom} / {room.capacity} leitos</strong>
+                  </div>
+                  <div className="room-track">
+                    <span className={full ? 'full-fill' : ''} style={{ width: `${ratio}%` }} />
+                  </div>
+                  <div className="room-occupants">
+                    {patients.length ? (
                   patients.map((stay) => (
                     <div className="occupant-row" key={stay.id}>
                       <span className="occupant-dot" />
@@ -222,7 +249,13 @@ function Quartos() {
                     Nenhum paciente internado neste quarto
                   </span>
                 )}
-              </div>
+                  </div>
+                </>
+              ) : (
+                <div className="room-occupants">
+                  <span className="vacant-copy">Reservas consultadas pela data e duração da cirurgia.</span>
+                </div>
+              )}
               <div className="room-card-actions">
                 <button
                   className="button ghost small"
@@ -240,7 +273,7 @@ function Quartos() {
             </article>
           )
         })}
-        {!loading && data.rooms.length === 0 && (
+        {!loading && roomsToShow.length === 0 && (
           <div className="panel room-empty">
             <div className="empty-state">
               <strong>Nenhum quarto cadastrado</strong>Adicione os quartos para
@@ -252,7 +285,9 @@ function Quartos() {
       {open && (
         <Modal
           title={editing ? 'Editar quarto' : 'Novo quarto'}
-          description="A capacidade não pode ficar abaixo do número de pacientes internados."
+          description={roomType === 'CIRURGIA'
+            ? 'A sala ficará disponível para reservas cirúrgicas por horário.'
+            : 'A capacidade não pode ficar abaixo do número de pacientes internados.'}
           onClose={() => setOpen(false)}
         >
           <form onSubmit={(e) => void handleSave(e)}>
@@ -284,7 +319,21 @@ function Quartos() {
                   ))}
                 </select>
               </label>
-              <label className="form-field">
+              <label className="form-field full">
+                <span>Finalidade *</span>
+                <select
+                  name="type"
+                  value={roomType}
+                  onChange={(event) => setRoomType(
+                    event.target.value === 'CIRURGIA' ? 'CIRURGIA' : 'INTERNACAO',
+                  )}
+                  required
+                >
+                  <option value="INTERNACAO">Leito de internação</option>
+                  <option value="CIRURGIA">Sala cirúrgica</option>
+                </select>
+              </label>
+              {roomType === 'INTERNACAO' && <label className="form-field">
                 <span>Capacidade em leitos *</span>
                 <input
                   type="number"
@@ -297,7 +346,7 @@ function Quartos() {
                   defaultValue={editing?.capacity ?? 2}
                   required
                 />
-              </label>
+              </label>}
             </div>
             {error && <div className="inline-notice error">{error}</div>}
             <div className="form-actions">

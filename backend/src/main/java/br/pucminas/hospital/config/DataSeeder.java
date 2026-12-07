@@ -11,6 +11,7 @@ import br.pucminas.hospital.dto.InternacaoRequisicao;
 import br.pucminas.hospital.modelo.Paciente;
 import br.pucminas.hospital.modelo.ProfissionalSaude;
 import br.pucminas.hospital.modelo.Quarto;
+import br.pucminas.hospital.modelo.TipoQuarto;
 import br.pucminas.hospital.repositorio.PacienteRepositorio;
 import br.pucminas.hospital.repositorio.ProfissionalSaudeRepositorio;
 import br.pucminas.hospital.repositorio.QuartoRepositorio;
@@ -67,6 +68,7 @@ public class DataSeeder implements CommandLineRunner {
         Quarto q2 = obterQuarto("A-102", "Clínica médica", 1, 2);
         obterQuarto("B-204", "Cirurgia", 2, 3);
         obterQuarto("UTI-03", "UTI", 3, 1);
+        obterSalaCirurgica("Sala cirúrgica 1", "Centro cirúrgico", 2);
 
         LocalDate hoje = LocalDate.now();
         if (consultaServico.listar().isEmpty()) {
@@ -124,5 +126,20 @@ public class DataSeeder implements CommandLineRunner {
         quarto.setAndar(andar);
         quarto.setCapacidadeMax(capacidadeMax);
         return quartoServico.criar(quarto);
+    }
+
+    private Quarto obterSalaCirurgica(String nome, String setor, int andar) {
+        return quartoRepositorio.findAll().stream()
+                .filter(quarto -> nome.equals(quarto.getNome()))
+                .findFirst()
+                .orElseGet(() -> {
+                    Quarto sala = new Quarto();
+                    sala.setNome(nome);
+                    sala.setSetor(setor);
+                    sala.setAndar(andar);
+                    sala.setCapacidadeMax(1);
+                    sala.setTipo(TipoQuarto.CIRURGIA);
+                    return quartoServico.criar(sala);
+                });
     }
 }

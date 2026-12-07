@@ -10,24 +10,13 @@
 
 ## Estado da implementação
 
-Este catálogo reúne regras do projeto; não comprova que todas estejam disponíveis na API.
-As regras de categorias, modalidades, estados, cirurgia e ocupação estão implementadas
-no domínio `classes/`. Consulte [DOMINIO_SPRINT2.md](./DOMINIO_SPRINT2.md) para execução
-e contratos atualizados. A API mantém seu próprio cadastro de pacientes, profissionais e
-quartos; integração de atendimentos e internações ainda está pendente.
+Este catálogo descreve as regras do domínio em `classes/`, usadas pelo backend nas operações de atendimento e internação. Consulte o [guia do backend](../backend/README.md) para executar a API e ver suas rotas.
 
-Tipos de quartos não foram definidos nos PDFs e aguardam esclarecimento do professor.
-Não foram inventadas categorias adicionais.
+Os PDFs não definem tipos de quarto. A API distingue `INTERNACAO` e `CIRURGIA`; confirme com o professor se essa divisão atende à especificação.
 
 ## 1. Visão Geral do Domínio
 
-A Sprint 2 evolui o sistema hospitalar desenvolvido na Sprint 1, introduzindo maior robustez às classes de domínio, aplicando conceitos fundamentais de Orientação a Objetos (Encapsulamento, Herança, Polimorfismo e Invariantes de Classe) para garantir a consistência das informações clínicas e operacionais.
-
-As principais frentes abordadas são:
-1. **Categorização dos Profissionais da Saúde:** Diferenciação de responsabilidades e atribuições entre Clínico Geral, Especialista e Cirurgião.
-2. **Modalidades de Atendimento Especializadas:** Modelagem sem duplicação de atributos/comportamentos comuns, delegando validações específicas para cada tipo de atendimento.
-3. **Máquina de Estados e Ciclo de Vida:** Controle transicional rigoroso da situação das consultas e procedimentos cirúrgicos, impedindo estados inválidos ou retrocessos indevidos.
-4. **Gestão de Quartos e Internações:** Regras de ocupação, capacidade e datas de entrada/alta.
+O domínio define os perfis profissionais, as modalidades de atendimento, as transições de estado e as regras de ocupação de quartos. As seções a seguir especificam cada regra.
 
 ---
 
@@ -39,7 +28,7 @@ As principais frentes abordadas são:
 | :--- | :--- | :--- | :--- |
 | **RN-PROF-01** | **Obrigatoriedade e Unicidade do Registro** | Todo profissional de saúde deve possuir registro no conselho de classe (CRM) único, não nulo e não vazio. Nome, telefone e e-mail com formato válido também são obrigatórios. | Disparar `IllegalArgumentException` ou `RegistroDuplicadoException`. |
 | **RN-PROF-02** | **Atribuições do Médico Clínico Geral** | O médico clínico geral realiza consultas de rotina, avaliações iniciais e triagens gerais dos pacientes. É o único profissional que possui a responsabilidade de emitir formalmente encaminhamentos para médicos especialistas e deve registrar as informações referentes às consultas realizadas. | Impedir operações especializadas pelo perfil clínico geral. |
-| **RN-PROF-03** | **Área de Atuação Obrigatória para Especialista** | O médico especialista deve possuir uma especialidade médica registrada via enum `AreaAtuacao` (`CARDIOLOGIA`, `NEUROLOGIA`, `ORTOPEDIA`, etc.). A API permite filtrar cadastros por especialidade, mas ainda não verifica agenda/disponibilidade nem usa a hierarquia do domínio. | Bloquear cadastro sem especialidade definida. |
+| **RN-PROF-03** | **Área de Atuação Obrigatória para Especialista** | O médico especialista deve possuir uma especialidade médica registrada via enum `AreaAtuacao` (`CARDIOLOGIA`, `NEUROLOGIA`, `ORTOPEDIA`, etc.). A API filtra cadastros por especialidade e valida consultas com as classes do domínio. | Bloquear cadastro sem especialidade definida. |
 | **RN-PROF-04** | **Atribuição Cirúrgica e Procedimentos** | O médico cirurgião deve possuir sua especialidade cirúrgica registrada via enum `AreaAtuacaoCirurgica` (`CIRURGIA_GERAL`, `CIRURGIA_CARDIOVASCULAR`, `NEUROCIRURGIA`, etc.). É o único perfil profissional autorizado a atuar como cirurgião principal responsável por procedimentos cirúrgicos. | Disparar erro de profissional não autorizado para cirurgias. |
 
 ---
@@ -52,7 +41,7 @@ As principais frentes abordadas são:
 | **RN-ATD-02** | **Requisitos da Consulta de Rotina** | Exige data, horário, paciente cadastrado, médico responsável (clínico geral habilitado) e motivo do atendimento. O registro de observações clínicas finais é permitido apenas após o início ou realização da consulta. | Disparar erro de dados obrigatórios ausentes. |
 | **RN-ATD-03** | **Compatibilidade Estrita na Consulta Especializada** | A consulta especializada exige a indicação de uma `AreaAtuacao`. O profissional atribuído deve ser um `MedicoEspecialista` e a sua área de atuação deve ser **rigorosamente idêntica** à especialidade solicitada. | Disparar `ProfissionalIncompativelException` (ex: cardiologista não pode atender consulta de ortopedia). |
 | **RN-ATD-04** | **Classificação de Prioridade na Emergência** | Todo atendimento de emergência exige triagem imediata com classificação de risco pré-definida via enum `PrioridadeAtendimento`: `BAIXA`, `MODERADA`, `ALTA` ou `CRITICA`. | Bloquear triagem sem nível de prioridade. |
-| **RN-ATD-05** | **Gestão da Fila de Emergência** | Atendimentos de emergência possuem ciclo próprio (`AGUARDANDO`, `EM_ATENDIMENTO`, `CONCLUIDO`), viabilizando a ordenação dos pacientes que ainda aguardam avaliação por grau de urgência. | O domínio expõe prioridade, chegada e situação para consulta. Ordenação de uma fila é uma extensão documental, não exigida explicitamente no PDF e não implementada nesta etapa. |
+| **RN-ATD-05** | **Gestão da Fila de Emergência** | Atendimentos de emergência possuem ciclo próprio (`AGUARDANDO`, `EM_ATENDIMENTO`, `CONCLUIDO`). A API permite ordenar a lista por prioridade e, em caso de empate, pela hora de chegada. | Rejeitar cadastro sem prioridade. |
 
 ---
 
@@ -71,7 +60,7 @@ As principais frentes abordadas são:
 
 | Código | Nome da Regra | Descrição e Validação | Ação em Caso de Violação |
 | :--- | :--- | :--- | :--- |
-| **RN-EST-01** | **Tipagem Consistente por Enum** | A situação da consulta deve ser controlada exclusivamente pelo tipo enumerado `SituacaoConsulta` (`AGENDADA`, `CONFIRMADA`, `EM_ATENDIMENTO`, `CONCLUIDA`, `CANCELADA`, `NAO_COMPARECEU`), evitando textos livres divergentes. | Enum no domínio; endpoint de consultas ainda pendente. |
+| **RN-EST-01** | **Tipagem Consistente por Enum** | A situação da consulta deve ser controlada pelo enum `SituacaoConsulta` (`AGENDADA`, `CONFIRMADA`, `EM_ATENDIMENTO`, `CONCLUIDA`, `CANCELADA`, `NAO_COMPARECEU`). | Rejeitar situação fora dos valores definidos. |
 | **RN-EST-02** | **Imutabilidade de Consulta Concluída** | Uma consulta em situação `CONCLUIDA` não poderá voltar a ser considerada agendada, confirmada ou em atendimento. Trata-se de um estado terminal e imutável. | Disparar `IllegalStateException`: Consulta já finalizada. |
 | **RN-EST-03** | **Imutabilidade de Consulta Cancelada** | Uma consulta em situação `CANCELADA` não poderá ser alterada para `CONCLUIDA` ou qualquer outro estado sem a realização de um novo agendamento. | Disparar `IllegalStateException`: Consulta cancelada não pode ser reaberta. |
 | **RN-EST-04** | **Matriz de Transições Válidas** | Permitidas apenas as seguintes transições:<br>• `AGENDADA` $\rightarrow$ `CONFIRMADA`, `EM_ATENDIMENTO`, `CANCELADA`, `NAO_COMPARECEU`.<br>• `CONFIRMADA` $\rightarrow$ `EM_ATENDIMENTO`, `CANCELADA`, `NAO_COMPARECEU`.<br>• `EM_ATENDIMENTO` $\rightarrow$ `CONCLUIDA`, `CANCELADA`. | Qualquer outra transição deve ser rejeitada com erro. |
@@ -166,6 +155,6 @@ atendimentos e internações. Os estados iniciais são definidos internamente.
 - `AtendimentoIndisponivelException`: profissional ou paciente já tem consulta no mesmo horário; é lançada pela API, que conhece a agenda.
 - Operações rejeitadas não alteram estado, ocupação ou histórico.
 - CRM único e filtro por especialidade continuam no cadastro do backend; não há registro estático global no domínio.
-- O backend ainda precisa traduzir as exceções do domínio e usar essas classes antes de anunciar as regras como disponíveis na API.
+- O backend converte as exceções do domínio em respostas HTTP.
 
-O guia [DOMINIO_SPRINT2.md](./DOMINIO_SPRINT2.md) detalha os contratos para essa integração.
+Os contratos da API estão no [guia do backend](../backend/README.md).

@@ -379,7 +379,7 @@ export function MetricCard({
 }: {
   label: string
   value: string | number
-  note: string
+  note?: string
   icon: string
   accent?: string
 }) {
@@ -389,7 +389,7 @@ export function MetricCard({
       <div className="metric-copy">
         <span>{label}</span>
         <strong>{value}</strong>
-        <small>{note}</small>
+        {note && <small>{note}</small>}
       </div>
     </article>
   )

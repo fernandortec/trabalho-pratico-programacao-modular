@@ -1,8 +1,13 @@
 import type {
+  AtendimentoFiltrosDto,
   AltaRequisicaoDto,
+  CirurgiaDto,
+  CirurgiaRequisicaoDto,
   ConsultaDto,
+  ConsultaFiltrosDto,
   ConsultaRequisicaoDto,
   ErroRespostaDto,
+  EmergenciaDto,
   HistoricoRespostaDto,
   IndicadoresDto,
   InternacaoDto,
@@ -12,12 +17,22 @@ import type {
   ProfissionalSaudeDto,
   ProfissionalSaudeRequisicaoDto,
   QuartoDto,
+  QuartoFiltrosDto,
   QuartoRequisicaoDto,
 } from './types'
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
 ).replace(/\/$/, '')
+
+function queryString(parameters: Record<string, string | number | boolean | undefined>) {
+  const query = new URLSearchParams()
+  for (const [key, value] of Object.entries(parameters)) {
+    if (value !== undefined && value !== '') query.set(key, String(value))
+  }
+  const encoded = query.toString()
+  return encoded ? `?${encoded}` : ''
+}
 
 export class ApiError extends Error {
   status: number
@@ -61,7 +76,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     return undefined as T
   }
 
-  return (await response.json()) as T
+  return response.json() as Promise<T>
 }
 
 export const hospitalApi = {
@@ -104,7 +119,8 @@ export const hospitalApi = {
       request<void>(`/profissionais/${id}`, { method: 'DELETE' }),
   },
   consultas: {
-    listar: () => request<ConsultaDto[]>('/consultas'),
+    listar: (filtros: ConsultaFiltrosDto = {}) =>
+      request<ConsultaDto[]>(`/consultas${queryString(filtros)}`),
     criar: (dados: ConsultaRequisicaoDto) =>
       request<ConsultaDto>('/consultas', {
         method: 'POST',
@@ -122,7 +138,8 @@ export const hospitalApi = {
       request<ConsultaDto>(`/consultas/${id}/${acao}`, { method: 'PATCH' }),
   },
   quartos: {
-    listar: () => request<QuartoDto[]>('/quartos'),
+    listar: (filtros: QuartoFiltrosDto = {}) =>
+      request<QuartoDto[]>(`/quartos${queryString(filtros)}`),
     criar: (dados: QuartoRequisicaoDto) =>
       request<QuartoDto>('/quartos', {
         method: 'POST',
@@ -153,6 +170,19 @@ export const hospitalApi = {
         method: 'PATCH',
         body: JSON.stringify(dados),
       }),
+  },
+  cirurgias: {
+    listar: (filtros: AtendimentoFiltrosDto = {}) =>
+      request<CirurgiaDto[]>(`/cirurgias${queryString(filtros)}`),
+    criar: (dados: CirurgiaRequisicaoDto) =>
+      request<CirurgiaDto>('/cirurgias', {
+        method: 'POST',
+        body: JSON.stringify(dados),
+      }),
+  },
+  emergencias: {
+    listar: (filtros: AtendimentoFiltrosDto = {}) =>
+      request<EmergenciaDto[]>(`/emergencias${queryString(filtros)}`),
   },
   indicadores: {
     gerar: (inicio?: string, fim?: string) => {

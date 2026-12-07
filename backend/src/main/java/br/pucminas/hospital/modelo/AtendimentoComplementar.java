@@ -21,6 +21,9 @@ public class AtendimentoComplementar {
     @DocumentReference
     private ProfissionalSaude profissional;
 
+    @DocumentReference
+    private Quarto quarto;
+
     private LocalDateTime dataHora;
 
     private ENUMS.PrioridadeAtendimento prioridade;
@@ -33,6 +36,8 @@ public class AtendimentoComplementar {
 
     private LocalDateTime dataHoraEfetiva;
 
+    private Integer duracaoMinutos;
+
     @Version
     private Long versao;
 
@@ -44,6 +49,8 @@ public class AtendimentoComplementar {
     public void setPaciente(Paciente paciente) { this.paciente = paciente; }
     public ProfissionalSaude getProfissional() { return profissional; }
     public void setProfissional(ProfissionalSaude profissional) { this.profissional = profissional; }
+    public Quarto getQuarto() { return quarto; }
+    public void setQuarto(Quarto quarto) { this.quarto = quarto; }
     public LocalDateTime getDataHora() { return dataHora; }
     public void setDataHora(LocalDateTime dataHora) { this.dataHora = dataHora; }
     public ENUMS.PrioridadeAtendimento getPrioridade() { return prioridade; }
@@ -56,4 +63,9 @@ public class AtendimentoComplementar {
     public void setSituacao(String situacao) { this.situacao = situacao; }
     public LocalDateTime getDataHoraEfetiva() { return dataHoraEfetiva; }
     public void setDataHoraEfetiva(LocalDateTime dataHoraEfetiva) { this.dataHoraEfetiva = dataHoraEfetiva; }
+    public int getDuracaoMinutos() { return duracaoMinutos == null ? 60 : duracaoMinutos; }
+    public void setDuracaoMinutos(Integer duracaoMinutos) { this.duracaoMinutos = duracaoMinutos; }
+    public LocalDateTime getDataHoraFimPrevista() {
+        return dataHora == null ? null : dataHora.plusMinutes(getDuracaoMinutos());
+    }
 }

@@ -52,7 +52,6 @@ function RootDocument({ children }: { children: React.ReactNode }) {
               </nav>
               <div className="sidebar-bottom">
                 <div className="online-indicator"><span /> Ambiente de demonstração</div>
-                <p>Os dados ficam salvos neste navegador.</p>
               </div>
             </aside>
             <div className="main-column">

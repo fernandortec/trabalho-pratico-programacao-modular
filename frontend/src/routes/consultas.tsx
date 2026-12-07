@@ -9,8 +9,8 @@ import {
   SearchInput,
   StatusBadge,
   useHospital,
-  type Appointment,
 } from '../hospital'
+import type { Appointment } from '../hospital'
 
 export const Route = createFileRoute('/consultas')({ component: Consultas })
 
@@ -32,6 +32,7 @@ function Consultas() {
   } = useHospital()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<(typeof filters)[number]>('Todas')
+  const [professionalFilter, setProfessionalFilter] = useState('')
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<Appointment | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -39,6 +40,7 @@ function Consultas() {
   const [notice, setNotice] = useState('')
   const appointments = [...data.appointments]
     .filter((item) => filter === 'Todas' || item.status === filter)
+    .filter((item) => !professionalFilter || item.professionalId === professionalFilter)
     .filter((item) =>
       `${patientName(data, item.patientId)} ${professionalName(data, item.professionalId)} ${item.type}`
         .toLowerCase()
@@ -87,7 +89,7 @@ function Consultas() {
       setNotice(
         editing
           ? 'Consulta atualizada no banco.'
-          : 'Consulta agendada no MongoDB.',
+          : 'Consulta agendada com sucesso.',
       )
       setOpen(false)
     } catch (err) {
@@ -137,7 +139,7 @@ function Consultas() {
       <PageHeading
         eyebrow="AGENDA ASSISTENCIAL"
         title="Consultas"
-        description="Agende atendimentos e acompanhe alterações e histórico da agenda."
+        description="Consulte a agenda e atualize os atendimentos."
         action={
           <button className="button" onClick={() => openForm()}>
             <span className="button-plus">+</span> Agendar consulta
@@ -218,16 +220,29 @@ function Consultas() {
           />
         </div>
         <div className="list-toolbar">
-          <div className="filter-tabs">
-            {filters.map((value) => (
-              <button
-                key={value}
-                className={`filter-tab ${filter === value ? 'active' : ''}`}
-                onClick={() => setFilter(value)}
-              >
-                {value}
-              </button>
-            ))}
+          <div className="toolbar-inline">
+            <div className="filter-tabs">
+              {filters.map((value) => (
+                <button
+                  key={value}
+                  className={`filter-tab ${filter === value ? 'active' : ''}`}
+                  onClick={() => setFilter(value)}
+                >
+                  {value}
+                </button>
+              ))}
+            </div>
+            <select
+              className="filter-select"
+              aria-label="Filtrar por profissional"
+              value={professionalFilter}
+              onChange={(event) => setProfessionalFilter(event.target.value)}
+            >
+              <option value="">Todos os profissionais</option>
+              {professionals.map((person) => (
+                <option key={person.id} value={person.id}>{person.name}</option>
+              ))}
+            </select>
           </div>
           <span className="list-count">
             {appointments.length}{' '}
@@ -310,8 +325,7 @@ function Consultas() {
           </table>
         </div>
         <div className="table-footer">
-          <span>Histórico preservado por paciente</span>
-          <span>{loading ? 'Sincronizando...' : 'Conectado ao MongoDB'}</span>
+          {loading && <span>Sincronizando...</span>}
         </div>
       </section>
       {open && (

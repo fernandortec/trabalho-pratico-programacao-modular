@@ -56,7 +56,7 @@ function Pacientes() {
       setNotice(
         editing
           ? 'Cadastro do paciente atualizado no banco.'
-          : 'Paciente cadastrado no MongoDB.',
+          : 'Paciente cadastrado com sucesso.',
       )
       setOpen(false)
     } catch (err) {
@@ -92,7 +92,7 @@ function Pacientes() {
       <PageHeading
         eyebrow="CADASTRO E PRONTUÁRIOS"
         title="Pacientes"
-        description="Gerencie os cadastros e consulte os dados essenciais dos pacientes."
+        description="Consulte e edite os dados dos pacientes."
         action={
           <button className="button" onClick={() => openForm()}>
             <span className="button-plus">+</span> Novo paciente
@@ -118,7 +118,7 @@ function Pacientes() {
                   .length
               }
             </strong>
-            <small>Em acompanhamento</small>
+            <small>Aguardando atendimento</small>
           </div>
         </article>
         <article className="metric-card">
@@ -244,14 +244,14 @@ function Pacientes() {
           <span>
             Mostrando {patients.length} de {data.patients.length} pacientes
           </span>
-          <span>{loading ? 'Sincronizando...' : 'Conectado ao MongoDB'}</span>
+          {loading && <span>Sincronizando...</span>}
         </div>
       </section>
 
       {open && (
         <Modal
           title={editing ? 'Editar paciente' : 'Novo paciente'}
-          description="Os dados serão persistidos no banco MongoDB."
+          description="Os dados serão salvos no cadastro do paciente."
           onClose={() => setOpen(false)}
         >
           <form onSubmit={(e) => void handleSave(e)}>

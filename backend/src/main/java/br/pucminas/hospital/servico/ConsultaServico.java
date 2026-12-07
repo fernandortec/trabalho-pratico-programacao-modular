@@ -1,7 +1,6 @@
 package br.pucminas.hospital.servico;
 
 import ENUMS.SituacaoConsulta;
-import EXCECOES.AtendimentoIndisponivelException;
 import PESSOAS.MedicoEspecialista;
 import br.pucminas.hospital.dto.ConsultaRequisicao;
 import br.pucminas.hospital.excecao.RecursoNaoEncontradoException;
@@ -10,6 +9,8 @@ import br.pucminas.hospital.repositorio.ConsultaRepositorio;
 import br.pucminas.hospital.repositorio.PacienteRepositorio;
 import br.pucminas.hospital.repositorio.ProfissionalSaudeRepositorio;
 import java.util.List;
+import java.util.Comparator;
+import java.util.function.Predicate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,16 +21,41 @@ public class ConsultaServico {
     private final PacienteRepositorio pacientes;
     private final ProfissionalSaudeRepositorio profissionais;
     private final ConversorDominio conversor;
+    private final AgendaServico agenda;
 
     public ConsultaServico(ConsultaRepositorio repositorio, PacienteRepositorio pacientes,
-            ProfissionalSaudeRepositorio profissionais, ConversorDominio conversor) {
+            ProfissionalSaudeRepositorio profissionais, ConversorDominio conversor, AgendaServico agenda) {
         this.repositorio = repositorio;
         this.pacientes = pacientes;
         this.profissionais = profissionais;
         this.conversor = conversor;
+        this.agenda = agenda;
     }
 
-    public List<Consulta> listar() { return repositorio.findAll(); }
+    public List<Consulta> listar() { return listar(null, null, null, null); }
+
+    public List<Consulta> listar(String pacienteId, String profissionalId,
+            SituacaoConsulta situacao, String ordenarPor) {
+        Predicate<Consulta> filtro = consulta -> true;
+        if (pacienteId != null && !pacienteId.isBlank()) {
+            filtro = filtro.and(consulta -> consulta.getPaciente() != null
+                    && pacienteId.equals(consulta.getPaciente().getId()));
+        }
+        if (profissionalId != null && !profissionalId.isBlank()) {
+            filtro = filtro.and(consulta -> consulta.getProfissional() != null
+                    && profissionalId.equals(consulta.getProfissional().getId()));
+        }
+        if (situacao != null) filtro = filtro.and(consulta -> consulta.getSituacao() == situacao);
+        Comparator<Consulta> ordem = switch (ordenarPor == null ? "" : ordenarPor) {
+            case "" -> null;
+            case "dataHora" -> Comparator.comparing(Consulta::getDataHora,
+                    Comparator.nullsLast(Comparator.naturalOrder()));
+            case "dataHoraDesc" -> Comparator.comparing(Consulta::getDataHora,
+                    Comparator.nullsLast(Comparator.reverseOrder()));
+            default -> throw new IllegalArgumentException("Ordenação de consultas inválida.");
+        };
+        return ListaFuncional.filtrarEOrdenar(repositorio.findAll(), filtro, ordem);
+    }
 
     public Consulta buscarPorId(String id) {
         return repositorio.findById(id)
@@ -85,20 +111,6 @@ public class ConsultaServico {
         consulta.setArea(dados.area() != null ? dados.area()
                 : profissional instanceof MedicoEspecialista especialista ? especialista.getArea() : null);
         conversor.consulta(consulta);
-        // consultas que ainda ocupam o horário (as canceladas, concluídas e faltas não contam)
-        List<Consulta> noMesmoHorario = repositorio.findByDataHora(dados.dataHora()).stream()
-                .filter(outra -> !java.util.Objects.equals(outra.getId(), consulta.getId()))
-                .filter(outra -> outra.getSituacao() == SituacaoConsulta.AGENDADA
-                        || outra.getSituacao() == SituacaoConsulta.CONFIRMADA
-                        || outra.getSituacao() == SituacaoConsulta.EM_ATENDIMENTO)
-                .toList();
-        if (noMesmoHorario.stream().anyMatch(outra -> outra.getProfissional().getId().equals(dados.profissionalId()))) {
-            throw new AtendimentoIndisponivelException("O profissional " + consulta.getProfissional().getNome()
-                    + " já possui um atendimento neste horário.");
-        }
-        if (noMesmoHorario.stream().anyMatch(outra -> outra.getPaciente().getId().equals(dados.pacienteId()))) {
-            throw new AtendimentoIndisponivelException("O paciente " + consulta.getPaciente().getNome()
-                    + " já possui um atendimento neste horário.");
-        }
+        agenda.validarHorarioLivre(dados.pacienteId(), dados.profissionalId(), dados.dataHora(), consulta.getId());
     }
 }

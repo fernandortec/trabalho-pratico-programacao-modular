@@ -20,16 +20,16 @@ function Dashboard() {
   return (
     <>
       <PageHeading
-        eyebrow={`${weekday} · VISÃO GERAL`}
-        title="Bom dia, equipe 👋"
-        description="Acompanhe a operação do hospital e acesse as principais atividades."
+        eyebrow={weekday}
+        title="Visão geral"
+        description="Consultas próximas e ocupação dos leitos."
         action={<span className="date-chip">{formatDate(today)}</span>}
       />
 
       <section className="metric-grid" aria-label="Resumo operacional">
-        <MetricCard label="Pacientes cadastrados" value={data.patients.length} note="Registros ativos" icon="♙" />
+        <MetricCard label="Pacientes cadastrados" value={data.patients.length} icon="♙" />
         <MetricCard label="Consultas próximas" value={appointments.length} note="Agendamentos em aberto" icon="▦" accent="blue" />
-        <MetricCard label="Em internação" value={admissions} note="Pacientes internados" icon="▣" accent="gold" />
+        <MetricCard label="Em internação" value={admissions} icon="▣" accent="gold" />
         <MetricCard label="Leitos ocupados" value={`${occupied}/${beds}`} note={`${occupancyRate}% da capacidade`} icon="⌂" accent="violet" />
       </section>
 

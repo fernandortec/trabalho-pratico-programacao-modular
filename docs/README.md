@@ -1,4 +1,4 @@
-# 🏥 Sistema Hospitalar - Programação Modular
+# Sistema hospitalar
 
 > **Pontifícia Universidade Católica de Minas Gerais (PUC Minas)**  
 > **Curso:** Bacharelado em Engenharia de Software  
@@ -9,45 +9,37 @@
 
 ## Estado verificado da entrega
 
-As regras do domínio Java foram implementadas em `classes/`, com um projeto Maven
-independente e testes JUnit 5. O guia [Domínio da Sprint 2](./DOMINIO_SPRINT2.md)
-descreve o escopo, as interfaces e a validação.
+As regras do domínio Java estão em `classes/`, um projeto Maven independente com testes JUnit 5.
 
 A API Spring Boot mantém seus modelos de persistência e utiliza as classes de
 `classes/` para validar e executar as operações de atendimento. As rotas existentes
 foram preservadas, com ações adicionais de consultas, altas e observações, além de
 emergências, cirurgias, encaminhamentos e histórico. Consulte o [guia do backend](../backend/README.md).
-O frontend continua usando `localStorage` e não foi integrado à API nesta etapa.
+O frontend consulta a API em `http://localhost:8080` por padrão. Configure `VITE_API_URL` para usar outro endereço.
 
-**Tipos de quartos:** os PDFs não definem categorias ou restrições por tipo;
-essa definição precisa ser esclarecida com o professor. O domínio implementa
-capacidade, ocupação, disponibilidade e liberação de vaga na alta.
+Os PDFs não definem tipos de quarto. A API distingue `INTERNACAO` e `CIRURGIA`; confirme com o professor se essa divisão atende à especificação.
 
-## 📌 Sumário
+## Sumário
 
-1. [Sobre o Projeto](#-sobre-o-projeto)
-2. [Objetivos da Sprint 2](#-objetivos-da-sprint-2)
-3. [Arquitetura do Projeto](#-arquitetura-do-projeto)
-4. [Regras de Negócio do Domínio](#-regras-de-negócio-do-domínio)
-5. [Máquinas de Estado](#-máquinas-de-estado)
-6. [Endpoints da API REST](#-endpoints-da-api-rest)
-7. [Como Executar](#-como-executar)
-8. [Estrutura de Pastas](#-estrutura-de-pastas)
-9. [Documentos de Apoio](#-documentos-de-apoio)
+1. [Sobre o projeto](#sobre-o-projeto)
+2. [Objetivos da Sprint 2](#objetivos-da-sprint-2)
+3. [Arquitetura do projeto](#arquitetura-do-projeto)
+4. [Regras de negócio do domínio](#regras-de-negócio-do-domínio)
+5. [Máquinas de estado](#máquinas-de-estado)
+6. [Endpoints da API REST](#endpoints-da-api-rest)
+7. [Como executar](#como-executar)
+8. [Estrutura de pastas](#estrutura-de-pastas)
+9. [Documentos de apoio](#documentos-de-apoio)
 
 ---
 
-## 📖 Sobre o Projeto
+## Sobre o projeto
 
-O **Sistema Hospitalar** é uma aplicação em desenvolvimento voltada para a gestão de atendimentos clínicos, procedimentos cirúrgicos, internações e profissionais de saúde. O projeto aplica os pilares fundamentais da **Engenharia de Software** e da **Programação Modular/Orientada a Objetos**:
-- **Encapsulamento e Invariantes:** Manutenção de estado consistente através de métodos de guarda e ausência de transições ilegais.
-- **Herança e Especialização:** Extensão de responsabilidades para profissionais e modalidades de atendimento.
-- **Polimorfismo:** Verificação e validação de regras de atendimento delegadas a cada modalidade específica.
-- **Tipagem Forte com Enums:** Eliminação de strings literais para controle de situações, especialidades e prioridades.
+Sistema para cadastrar pacientes e profissionais e acompanhar consultas, internações e leitos. As regras de domínio ficam em `classes/`, a API em `backend/` e a interface em `frontend/`.
 
 ---
 
-## 🎯 Objetivos da Sprint 2
+## Objetivos da Sprint 2
 
 Evoluir o sistema desenvolvido na Sprint 1 com as seguintes entregas:
 1. **Diagrama de Classes atualizado:** Representando a hierarquia de profissionais e modalidades de atendimento.
@@ -62,22 +54,22 @@ Evoluir o sistema desenvolvido na Sprint 1 com as seguintes entregas:
 
 ---
 
-## 🏗️ Arquitetura do Projeto
+## Arquitetura do projeto
 
-A solução está estruturada em três camadas principais:
+A solução tem três módulos:
 
 ```
 trabalho-pratico-programacao-modular/
-├── backend/      # API REST construída com Spring Boot, JPA/Hibernate e H2 Database
-├── frontend/     # Interface interativa moderna em React + TypeScript + Vite + TanStack Router
+├── backend/      # API REST construída com Spring Boot e MongoDB
+├── frontend/     # Interface React + TypeScript + Vite + TanStack Router
 └── classes/      # Modelagem pura dos objetos de domínio e regras de negócio em Java
 ```
 
 ---
 
-## 📋 Regras de Negócio do Domínio
+## Regras de negócio do domínio
 
-> 📄 Para a especificação completa e detalhada com códigos formais (RN01 a RN19), consulte o arquivo [REGRAS_DE_NEGOCIO.md](./REGRAS_DE_NEGOCIO.md).
+Para as regras numeradas, consulte [REGRAS_DE_NEGOCIO.md](./REGRAS_DE_NEGOCIO.md).
 
 ### 1. Categorias de Profissionais de Saúde
 * **Profissional (Superclasse):** Contém registro profissional único (CRM), nome, telefone e e-mail.
@@ -91,11 +83,11 @@ trabalho-pratico-programacao-modular/
 * **Consulta Especializada:** **Exige compatibilidade rigorosa** entre a área da consulta solicitada e a especialidade do médico alocado. Médicos com especialidade divergente são rejeitados.
 * **Atendimento de Emergência:** Possui prioridade de risco obrigatória (`BAIXA`, `MODERADA`, `ALTA`, `CRITICA`) e controle de fila (`AGUARDANDO`, `EM_ATENDIMENTO`, `CONCLUIDO`).
 * **Procedimento Cirúrgico:** Deve possuir cirurgião compatível, tipo de cirurgia, observações pré e pós-operatórias, datas previstas e efetivas.
-  - ⚠️ **Regra Crítica:** Um procedimento cirúrgico **NÃO** pode ser concluído se não tiver sido previamente iniciado (estado `EM_ANDAMENTO`). É proibida a transição direta `AGENDADO` $\rightarrow$ `CONCLUIDO`.
+  - Um procedimento só pode ser concluído depois de iniciado (`EM_ANDAMENTO`). Não pode passar diretamente de `AGENDADO` para `CONCLUIDO`.
 
 ---
 
-## 🔄 Máquinas de Estado
+## Máquinas de estado
 
 ### Ciclo de Vida da Consulta (`SituacaoConsulta`)
 
@@ -140,7 +132,7 @@ stateDiagram-v2
 
 ---
 
-## 🌐 Endpoints da API REST
+## Endpoints da API REST
 
 A API preserva os cadastros existentes e expõe as ações do domínio. Os corpos de requisição e as demais rotas estão no [guia do backend](../backend/README.md):
 
@@ -158,7 +150,7 @@ A API preserva os cadastros existentes e expõe as ações do domínio. Os corpo
 
 ---
 
-## 🚀 Como Executar
+## Como executar
 
 ### Pré-requisitos
 - **Java JDK 25** instalado e configurado no `PATH`
@@ -167,39 +159,23 @@ A API preserva os cadastros existentes e expõe as ações do domínio. Os corpo
 
 ---
 
-### 1. Executando o Backend (Spring Boot)
+### Desenvolvimento
 
-Abra o terminal na raiz do projeto:
+Abra dois terminais na raiz do projeto. Execute o backend no primeiro:
 
-```powershell
-mvn clean package
-java -jar backend/target/hospital-api-0.0.1-SNAPSHOT.jar
+```sh
+mvn -pl backend spring-boot:run
 ```
 
-A API estará disponível em:  
-👉 `http://localhost:8080`
+No segundo terminal, inicie o frontend:
 
-Para acessar o banco em memória H2 Console (se habilitado):  
-👉 `http://localhost:8080/h2-console`
+```sh
+cd frontend && npm run dev
+```
 
 ---
 
-### 2. Executando o Frontend (React + Vite)
-
-Abra um novo terminal na pasta `frontend`:
-
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-
-A interface web estará disponível em:  
-👉 `http://localhost:3000`
-
----
-
-### 3. Compilando as Classes de Domínio Puras (Sem Spring)
+### Testar o domínio
 
 Na raiz do repositório, execute:
 
@@ -213,15 +189,15 @@ O Maven compila as pastas Java atuais e executa os testes em
 
 ---
 
-## 📂 Estrutura de Pastas
+## Estrutura de pastas
 
 - `classes/`: domínio Java, demonstração `Main`, `pom.xml` e testes em `src/test/java`.
-- `backend/`: API Spring Boot, modelos JPA, integração com o domínio e testes das rotas e serviços.
-- `frontend/`: interface React com dados locais de demonstração.
+- `backend/`: API Spring Boot, persistência MongoDB, integração com o domínio e testes das rotas e serviços.
+- `frontend/`: interface React que consulta a API.
 - `docs/`: documentação e diagrama da Sprint 2.
 
-## 📚 Documentos de Apoio
+## Documentos de apoio
 
 - [Regras de negócio e limites da integração](./REGRAS_DE_NEGOCIO.md)
-- [Guia de implementação do domínio](./DOMINIO_SPRINT2.md)
+- [Rotas e execução do backend](../backend/README.md)
 - [Diagrama da Sprint 2](./Diagrama%20Sprint%202.pdf)

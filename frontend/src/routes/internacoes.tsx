@@ -10,8 +10,8 @@ import {
   SearchInput,
   StatusBadge,
   useHospital,
-  type Hospitalization,
 } from '../hospital'
+import type { Hospitalization } from '../hospital'
 
 export const Route = createFileRoute('/internacoes')({ component: Internacoes })
 
@@ -46,10 +46,11 @@ function Internacoes() {
         .includes(query.toLowerCase()),
     )
     .sort((a, b) => b.admittedAt.localeCompare(a.admittedAt))
+  const inpatientRooms = data.rooms.filter((room) => room.type === 'INTERNACAO')
   const occupied = data.hospitalizations.filter(
     (stay) => stay.status === 'Internado',
   ).length
-  const totalBeds = data.rooms.reduce((sum, room) => sum + room.capacity, 0)
+  const totalBeds = inpatientRooms.reduce((sum, room) => sum + room.capacity, 0)
   const availableBeds = Math.max(0, totalBeds - occupied)
   const activePatientIds = new Set(
     data.hospitalizations
@@ -90,7 +91,7 @@ function Internacoes() {
       setNotice(
         editing
           ? 'Dados da internação atualizados.'
-          : 'Internação registrada no MongoDB e leito reservado.',
+          : 'Internação registrada e leito reservado.',
       )
       setOpen(false)
     } catch (err) {
@@ -120,7 +121,7 @@ function Internacoes() {
       <PageHeading
         eyebrow="GESTÃO DE LEITOS"
         title="Internações"
-        description="Registre entradas e altas e acompanhe o uso dos leitos hospitalares."
+        description="Registre internações e altas."
         action={
           <button className="button" onClick={() => openForm()}>
             <span className="button-plus">+</span> Nova internação
@@ -154,7 +155,6 @@ function Internacoes() {
                   .length
               }
             </strong>
-            <small>Histórico preservado</small>
           </div>
         </article>
         <article className="metric-card">
@@ -179,7 +179,7 @@ function Internacoes() {
           </button>
         </div>
       )}
-      {!loading && data.rooms.length === 0 && (
+      {!loading && inpatientRooms.length === 0 && (
         <div className="inline-notice error">
           Cadastre um quarto antes de registrar uma internação.
         </div>
@@ -354,7 +354,7 @@ function Internacoes() {
                   <option value="" disabled>
                     Selecione um quarto
                   </option>
-                  {data.rooms.map((room) => {
+                  {inpatientRooms.map((room) => {
                     const occupiedInRoom = roomOccupancy(data, room.id)
                     const full =
                       occupiedInRoom >= room.capacity &&
@@ -414,7 +414,7 @@ function Internacoes() {
                 type="submit"
                 disabled={
                   submitting ||
-                  !data.rooms.length ||
+                  !inpatientRooms.length ||
                   !data.patients.length ||
                   !data.professionals.length
                 }

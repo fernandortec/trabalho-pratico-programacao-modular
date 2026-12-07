@@ -69,6 +69,7 @@ export function mapRoom(dto: QuartoDto): Room {
     sector: dto.setor ?? `Andar ${dto.andar}`,
     floor: dto.andar,
     capacity: dto.capacidadeMax,
+    type: dto.tipo,
     occupancy: dto.ocupacaoAtual ?? 0,
     available: dto.disponivel,
   }

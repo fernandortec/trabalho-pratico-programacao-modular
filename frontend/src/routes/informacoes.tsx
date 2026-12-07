@@ -138,7 +138,7 @@ function Informacoes() {
           </p>
         </div>
         <span className="demo-tag">
-          <span /> {loading ? 'Conectando...' : 'MongoDB conectado'}
+          <span /> {loading ? 'Carregando dados...' : 'Dados atualizados'}
         </span>
       </div>
       <div className="info-grid">
@@ -444,10 +444,6 @@ function Informacoes() {
               </Link>
             </div>
           </section>
-          <div className="inline-notice info-notice">
-            Os dados são persistidos na API REST Spring Boot conectada ao
-            MongoDB.
-          </div>
         </div>
       </div>
     </>

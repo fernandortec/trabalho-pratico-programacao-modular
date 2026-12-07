@@ -99,7 +99,7 @@ function Profissionais() {
       setNotice(
         editing
           ? 'Cadastro atualizado no banco.'
-          : 'Profissional cadastrado no MongoDB.',
+          : 'Profissional cadastrado com sucesso.',
       )
       setOpen(false)
     } catch (err) {
@@ -148,7 +148,6 @@ function Profissionais() {
           <div className="metric-copy">
             <span>Profissionais ativos</span>
             <strong>{data.professionals.length}</strong>
-            <small>Equipe cadastrada</small>
           </div>
         </article>
         <article className="metric-card">
@@ -300,7 +299,7 @@ function Profissionais() {
             Mostrando {professionals.length} de {data.professionals.length}{' '}
             profissionais
           </span>
-          <span>{loading ? 'Sincronizando...' : 'Conectado ao MongoDB'}</span>
+          {loading && <span>Sincronizando...</span>}
         </div>
       </section>
       {open && (

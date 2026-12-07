@@ -1,6 +1,7 @@
 package br.pucminas.hospital.controle;
 
 import java.util.List;
+import ENUMS.SituacaoConsulta;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.pucminas.hospital.dto.ConsultaRequisicao;
@@ -29,8 +31,12 @@ public class ConsultaControle {
     }
 
     @GetMapping
-    public List<Consulta> listar() {
-        return servico.listar();
+    public List<Consulta> listar(
+            @RequestParam(required = false) String pacienteId,
+            @RequestParam(required = false) String profissionalId,
+            @RequestParam(required = false) SituacaoConsulta situacao,
+            @RequestParam(required = false) String ordenarPor) {
+        return servico.listar(pacienteId, profissionalId, situacao, ordenarPor);
     }
 
     @GetMapping("/{id}")

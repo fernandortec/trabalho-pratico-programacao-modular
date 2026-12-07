@@ -26,6 +26,8 @@ public class Quarto {
     @Min(value = 1, message = "deve ser no mínimo 1")
     private Integer capacidadeMax;
 
+    private TipoQuarto tipo;
+
     private Boolean disponivel = true;
 
     @Transient
@@ -84,8 +86,17 @@ public class Quarto {
         this.capacidadeMax = capacidadeMax;
     }
 
+    public TipoQuarto getTipo() {
+        return tipo == null ? TipoQuarto.INTERNACAO : tipo;
+    }
+
+    public void setTipo(TipoQuarto tipo) {
+        this.tipo = tipo;
+    }
+
     public Boolean getDisponivel() {
-        return isHabilitado() && capacidadeMax != null && ocupacaoAtual < capacidadeMax;
+        return isHabilitado() && (getTipo() == TipoQuarto.CIRURGIA
+                || (capacidadeMax != null && ocupacaoAtual < capacidadeMax));
     }
 
     public void setDisponivel(Boolean disponivel) {

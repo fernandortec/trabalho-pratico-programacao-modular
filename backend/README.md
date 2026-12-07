@@ -11,7 +11,7 @@ A API fica em `http://localhost:8080`. O Maven compila `classes` como biblioteca
 
 Para executar os testes, use `mvn test` na pasta principal. Para trabalhar com `mvn spring-boot:run` dentro de `backend`, primeiro execute `mvn -pl classes install` na pasta principal para instalar a biblioteca de domínio.
 
-O banco continua sendo o H2 em memória: os registros são perdidos quando o servidor é encerrado. A interface atual ainda utiliza dados locais e não foi conectada à API nesta etapa.
+O backend usa MongoDB. Defina `MONGODB_URI` para configurar a conexão. O frontend consulta a API em `http://localhost:8080` por padrão; use `VITE_API_URL` para apontar para outro endereço.
 
 ## Rotas existentes
 

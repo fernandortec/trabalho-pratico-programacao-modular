@@ -5,6 +5,7 @@ import br.pucminas.hospital.dto.InternacaoRequisicao;
 import br.pucminas.hospital.excecao.RecursoNaoEncontradoException;
 import br.pucminas.hospital.modelo.Internacao;
 import br.pucminas.hospital.modelo.Quarto;
+import br.pucminas.hospital.modelo.TipoQuarto;
 import br.pucminas.hospital.repositorio.InternacaoRepositorio;
 import br.pucminas.hospital.repositorio.QuartoRepositorio;
 import br.pucminas.hospital.repositorio.PacienteRepositorio;
@@ -116,6 +117,9 @@ public class InternacaoServico {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("paciente não encontrado: " + dados.pacienteId())));
         registro.setProfissional(profissionais.buscarPorId(dados.profissionalId()));
         registro.setQuarto(bloquearQuarto(dados.quartoId()));
+        if (registro.getQuarto().getTipo() != TipoQuarto.INTERNACAO) {
+            throw new IllegalArgumentException("O quarto selecionado não está destinado a internações.");
+        }
         if (!registro.getQuarto().isHabilitado()) {
             throw new QuartoSemVagasException("O quarto está desabilitado e não aceita internações.");
         }
