@@ -2,11 +2,13 @@ package br.pucminas.hospital.servico;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -129,8 +131,8 @@ class IntegracaoDominioTest {
 
     @Test
     void cirurgiaPreservaDataEfetivaESeparacaoDasObservacoes() throws Exception {
-        String cirurgia = enviar("POST", "/cirurgias", Map.of("pacienteId", paciente, "profissionalId", cirurgiao,
-                "tipoCirurgia", "CIRURGIA_GERAL", "descricao", "Cirurgia demonstrativa", "dataHoraPrevista", horario), 201)
+        String sala = salaCirurgica();
+        String cirurgia = agendarCirurgia(paciente, cirurgiao, sala, LocalDateTime.parse(horario), null, 201)
                 .get("id").asText();
         JsonNode antes = enviar("POST", "/cirurgias/" + cirurgia + "/observacoes",
                 Map.of("autorId", cirurgiao, "texto", "Preparação"), 201);
@@ -150,8 +152,67 @@ class IntegracaoDominioTest {
 
     @Test
     void cirurgiaExigeCirurgiaoDaArea() throws Exception {
-        enviar("POST", "/cirurgias", Map.of("pacienteId", paciente, "profissionalId", clinico,
-                "tipoCirurgia", "CIRURGIA_GERAL", "descricao", "Cirurgia", "dataHoraPrevista", horario), 400);
+        String sala = salaCirurgica();
+        agendarCirurgia(paciente, clinico, sala, LocalDateTime.parse(horario), null, 400);
+    }
+
+    @Test
+    void salaCirurgicaAplicaDuracaoPadraoConflitoPorSobreposicaoEPermiteAdjacencia() throws Exception {
+        String sala = salaCirurgica();
+        LocalDateTime inicio = LocalDateTime.parse(horario);
+        JsonNode primeira = agendarCirurgia(paciente, cirurgiao, sala, inicio, null, 201);
+        assertEquals(60, primeira.get("duracaoMinutos").asInt());
+        assertEquals(inicio.plusHours(1), LocalDateTime.parse(primeira.get("dataHoraFimPrevista").asText()));
+
+        JsonNode adjacente = agendarCirurgia(paciente, cirurgiao, sala, inicio.plusHours(1), 45, 201);
+        assertEquals(45, adjacente.get("duracaoMinutos").asInt());
+        agendarCirurgia(paciente, cirurgiao, sala, inicio.plusMinutes(30), 15, 409);
+
+        JsonNode salasOcupadas = conversor.readTree(requisicoes.perform(get("/quartos")
+                        .param("tipo", "CIRURGIA")
+                        .param("disponivel", "true")
+                        .param("dataHoraInicio", inicio.plusMinutes(30).toString())
+                        .param("duracaoMinutos", "15"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertEquals(0, salasOcupadas.size());
+
+        JsonNode salasLivres = conversor.readTree(requisicoes.perform(get("/quartos")
+                        .param("tipo", "CIRURGIA")
+                        .param("disponivel", "true")
+                        .param("dataHoraInicio", inicio.plusHours(2).toString())
+                        .param("duracaoMinutos", "60"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertEquals(1, salasLivres.size());
+    }
+
+    @Test
+    void emergenciaNaoBloqueiaCirurgiaMasConsultaConflitaComCirurgiaNoMesmoHorario() throws Exception {
+        String sala = salaCirurgica();
+        enviar("POST", "/emergencias", Map.of("pacienteId", paciente, "profissionalId", clinico,
+                "dataHoraChegada", horario, "prioridade", "ALTA"), 201);
+        agendarCirurgia(paciente, cirurgiao, sala, LocalDateTime.parse(horario), null, 201);
+
+        enviar("POST", "/consultas", Map.of("pacienteId", paciente, "profissionalId", clinico,
+                "dataHora", horario, "motivo", "Avaliação"), 409);
+    }
+
+    @Test
+    void emergenciasFiltramPorProfissionalESituacaoEOrdenamPrioridadeComDesempatePorChegada() throws Exception {
+        LocalDateTime inicio = LocalDateTime.parse(horario);
+        String baixa = criarEmergencia(clinico, inicio, "BAIXA");
+        enviar("PATCH", "/emergencias/" + baixa + "/iniciar", null, 200);
+        String altaMaisTardia = criarEmergencia(clinico, inicio.plusMinutes(2), "ALTA");
+        String altaMaisCedo = criarEmergencia(clinico, inicio.plusMinutes(1), "ALTA");
+        String critica = criarEmergencia(clinico, inicio.plusMinutes(3), "CRITICA");
+
+        JsonNode fila = enviar("GET", "/emergencias?profissionalId=" + clinico
+                + "&situacao=AGUARDANDO&ordenarPor=prioridade", null, 200);
+        assertEquals(3, fila.size());
+        assertEquals(critica, fila.get(0).get("id").asText());
+        assertEquals(altaMaisCedo, fila.get(1).get("id").asText());
+        assertEquals(altaMaisTardia, fila.get(2).get("id").asText());
+        assertEquals(1, enviar("GET", "/emergencias?profissionalId=" + clinico
+                + "&situacao=EM_ATENDIMENTO", null, 200).size());
     }
 
     @Test
@@ -187,6 +248,26 @@ class IntegracaoDominioTest {
     }
     private String quarto() throws Exception {
         return enviar("POST", "/quartos", Map.of("andar", 1, "capacidadeMax", 1), 201).get("numeroId").asText();
+    }
+    private String salaCirurgica() throws Exception {
+        return enviar("POST", "/quartos", Map.of("nome", "Sala cirúrgica", "setor", "Centro cirúrgico",
+                "andar", 2, "capacidadeMax", 1, "tipo", "CIRURGIA"), 201).get("numeroId").asText();
+    }
+    private JsonNode agendarCirurgia(String pacienteId, String profissionalId, String salaId,
+            LocalDateTime dataHora, Integer duracaoMinutos, int esperado) throws Exception {
+        Map<String, Object> dados = new HashMap<>();
+        dados.put("pacienteId", pacienteId);
+        dados.put("profissionalId", profissionalId);
+        dados.put("quartoId", salaId);
+        dados.put("tipoCirurgia", "CIRURGIA_GERAL");
+        dados.put("descricao", "Cirurgia de teste");
+        dados.put("dataHoraPrevista", dataHora.toString());
+        if (duracaoMinutos != null) dados.put("duracaoMinutos", duracaoMinutos);
+        return enviar("POST", "/cirurgias", dados, esperado);
+    }
+    private String criarEmergencia(String profissionalId, LocalDateTime dataHora, String prioridade) throws Exception {
+        return enviar("POST", "/emergencias", Map.of("pacienteId", paciente, "profissionalId", profissionalId,
+                "dataHoraChegada", dataHora.toString(), "prioridade", prioridade), 201).get("id").asText();
     }
     private Map<String, Object> dadosInternacao(String pacienteId, String quartoId) {
         return Map.of("pacienteId", pacienteId, "profissionalId", clinico, "quartoId", quartoId,

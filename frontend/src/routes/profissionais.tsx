@@ -8,8 +8,8 @@ import {
   PageHeading,
   SearchInput,
   useHospital,
-  type Professional,
 } from '../hospital'
+import type { Professional } from '../api/types'
 
 export const Route = createFileRoute('/profissionais')({
   component: Profissionais,

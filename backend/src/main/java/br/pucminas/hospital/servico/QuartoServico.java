@@ -64,7 +64,8 @@ public class QuartoServico {
         // garante que é um quarto novo, mesmo que o json traga um numeroId
         quarto.setNumeroId(null);
         if (quarto.getAndar() == null) quarto.setAndar(1);
-        if (quarto.getTipo() == null) quarto.setTipo(TipoQuarto.INTERNACAO);
+        // Persist the legacy default explicitly for newly created rooms.
+        quarto.setTipo(quarto.getTipo());
         if (quarto.getTipo() == TipoQuarto.CIRURGIA) quarto.setCapacidadeMax(1);
         return repositorio.save(quarto);
     }

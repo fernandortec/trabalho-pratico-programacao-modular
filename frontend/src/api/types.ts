@@ -237,6 +237,8 @@ export type IndicadoresDto = {
   totalConsultas: number
   totalEmergencias: number
   totalCirurgias: number
+  quartosDisponiveis: number
+  quartosOcupados: number
   consultasPorModalidade: Record<string, number>
   consultasPorTipo: Record<string, number>
   atendimentosPorProfissional: AtendimentosProfissionalDto[]

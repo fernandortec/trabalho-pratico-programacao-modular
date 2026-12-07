@@ -10,6 +10,8 @@ public record IndicadoresResposta(
         long totalConsultas,
         long totalEmergencias,
         long totalCirurgias,
+        long quartosDisponiveis,
+        long quartosOcupados,
         Map<String, Long> consultasPorModalidade,
         Map<String, Long> consultasPorTipo,
         List<AtendimentosProfissional> atendimentosPorProfissional) {

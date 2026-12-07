@@ -303,6 +303,14 @@ function Informacoes() {
                   <span>Quartos cadastrados</span>
                   <strong>{data.rooms.length}</strong>
                 </div>
+                <div className="detail-row">
+                  <span>Quartos disponíveis para internação</span>
+                  <strong>{indicators?.quartosDisponiveis ?? '—'}</strong>
+                </div>
+                <div className="detail-row">
+                  <span>Quartos com pacientes internados</span>
+                  <strong>{indicators?.quartosOcupados ?? '—'}</strong>
+                </div>
               </div>
               <div className="admin-occupancy">
                 <div>
@@ -327,7 +335,10 @@ function Informacoes() {
             <div className="panel-header">
               <div>
                 <h2>Indicadores do período</h2>
-                <p>Consultas por modalidade e atendimentos por profissional</p>
+                <p>
+                  Consultas concluídas por modalidade e atendimentos por
+                  profissional
+                </p>
               </div>
             </div>
             <div className="panel-body">
@@ -356,7 +367,7 @@ function Informacoes() {
                 <>
                   <div className="detail-list">
                     <div className="detail-row">
-                      <span>Consultas no período</span>
+                      <span>Consultas concluídas no período</span>
                       <strong>{indicators.totalConsultas}</strong>
                     </div>
                     {Object.entries(indicators.consultasPorModalidade).map(

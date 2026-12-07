@@ -13,6 +13,7 @@ import static org.mockito.Mockito.when;
 import br.pucminas.hospital.excecao.RecursoNaoEncontradoException;
 import br.pucminas.hospital.modelo.Internacao;
 import br.pucminas.hospital.modelo.Quarto;
+import br.pucminas.hospital.repositorio.AtendimentoComplementarRepositorio;
 import br.pucminas.hospital.repositorio.InternacaoRepositorio;
 import br.pucminas.hospital.repositorio.QuartoRepositorio;
 import java.util.List;
@@ -25,13 +26,16 @@ import org.junit.jupiter.api.Test;
 class QuartoServicoTest {
     private QuartoRepositorio quartos;
     private InternacaoRepositorio internacoes;
+    private AtendimentoComplementarRepositorio atendimentos;
     private QuartoServico servico;
 
     @BeforeEach
     void preparar() {
         quartos = mock(QuartoRepositorio.class);
         internacoes = mock(InternacaoRepositorio.class);
-        servico = new QuartoServico(quartos, internacoes);
+        atendimentos = mock(AtendimentoComplementarRepositorio.class);
+        servico = new QuartoServico(quartos, internacoes, atendimentos,
+                mock(AgendaServico.class));
         when(quartos.save(any(Quarto.class))).thenAnswer(chamada -> chamada.getArgument(0));
     }
 

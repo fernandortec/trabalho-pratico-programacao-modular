@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { hospitalApi } from '../api/client'
-import type { CirurgiaDto, QuartoDto, TipoQuarto } from '../api/types'
+import type { CirurgiaDto, QuartoDto } from '../api/types'
 import { formatDate, PageHeading, StatusBadge, useHospital } from '../hospital'
 
 export const Route = createFileRoute('/cirurgias')({ component: Cirurgias })
@@ -11,6 +11,10 @@ const surgicalAreas = [
   'CIRURGIA_CARDIOVASCULAR',
   'NEUROCIRURGIA',
 ] as const
+
+function isSurgicalArea(value: string): value is (typeof surgicalAreas)[number] {
+  return surgicalAreas.some((area) => area === value)
+}
 
 const tomorrowAtNine = () => {
   const date = new Date()
@@ -80,7 +84,7 @@ function Cirurgias() {
     setCarregandoSalas(true)
     hospitalApi.quartos
       .listar({
-        tipo: 'CIRURGIA' satisfies TipoQuarto,
+        tipo: 'CIRURGIA',
         disponivel: true,
         dataHoraInicio: `${dataHoraPrevista}:00`,
         duracaoMinutos,
@@ -172,7 +176,7 @@ function Cirurgias() {
                   value={tipoCirurgia}
                   onChange={(event) => {
                     const value = event.target.value
-                    if (surgicalAreas.some((area) => area === value)) setTipoCirurgia(value as (typeof surgicalAreas)[number])
+                    if (isSurgicalArea(value)) setTipoCirurgia(value)
                   }}
                 >
                   {surgicalAreas.map((area) => <option key={area} value={area}>{area.replaceAll('_', ' ')}</option>)}

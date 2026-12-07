@@ -7,6 +7,7 @@ import br.pucminas.hospital.repositorio.AtendimentoComplementarRepositorio;
 import br.pucminas.hospital.repositorio.ConsultaRepositorio;
 import java.time.LocalDateTime;
 import java.util.Objects;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -21,17 +22,23 @@ public class AgendaServico {
 
     public void validarHorarioLivre(
             String pacienteId, String profissionalId, LocalDateTime dataHora, String consultaIgnoradaId) {
-        boolean consultaOcupada = consultas.findByDataHora(dataHora).stream()
+        Optional<Consulta> consultaOcupada = consultas.findByDataHora(dataHora).stream()
                 .filter(consulta -> !Objects.equals(consulta.getId(), consultaIgnoradaId))
                 .filter(this::consultaOcupaHorario)
-                .anyMatch(consulta -> mesmoPacienteOuProfissional(consulta, pacienteId, profissionalId));
-        boolean cirurgiaOcupada = atendimentos.findByTipo("CIRURGIA").stream()
+                .filter(consulta -> mesmoPacienteOuProfissional(consulta, pacienteId, profissionalId))
+                .findFirst();
+        Optional<AtendimentoComplementar> cirurgiaOcupada = atendimentos.findByTipo("CIRURGIA").stream()
                 .filter(this::cirurgiaOcupaHorario)
                 .filter(cirurgia -> dataHora.equals(cirurgia.getDataHora()))
-                .anyMatch(cirurgia -> mesmoPacienteOuProfissional(cirurgia, pacienteId, profissionalId));
-        if (consultaOcupada || cirurgiaOcupada) {
+                .filter(cirurgia -> mesmoPacienteOuProfissional(cirurgia, pacienteId, profissionalId))
+                .findFirst();
+        if (consultaOcupada.isPresent()) {
             throw new AtendimentoIndisponivelException(
-                    "Paciente ou profissional já possui atendimento agendado neste horário.");
+                    mensagemConflito(consultaOcupada.get(), pacienteId));
+        }
+        if (cirurgiaOcupada.isPresent()) {
+            throw new AtendimentoIndisponivelException(
+                    mensagemConflito(cirurgiaOcupada.get(), pacienteId));
         }
     }
 
@@ -50,13 +57,6 @@ public class AgendaServico {
             throw new AtendimentoIndisponivelException(
                     "A sala cirúrgica já está reservada durante o período solicitado.");
         }
-    }
-
-    public boolean quartoTemCirurgiaAtiva(String quartoId) {
-        return atendimentos.findByTipo("CIRURGIA").stream()
-                .filter(this::cirurgiaOcupaHorario)
-                .anyMatch(cirurgia -> cirurgia.getQuarto() != null
-                        && Objects.equals(cirurgia.getQuarto().getNumeroId(), quartoId));
     }
 
     private boolean consultaOcupaHorario(Consulta consulta) {
@@ -79,6 +79,20 @@ public class AgendaServico {
             AtendimentoComplementar atendimento, String pacienteId, String profissionalId) {
         return Objects.equals(atendimento.getPaciente().getId(), pacienteId)
                 || Objects.equals(atendimento.getProfissional().getId(), profissionalId);
+    }
+
+    private String mensagemConflito(Consulta consulta, String pacienteId) {
+        if (Objects.equals(consulta.getPaciente().getId(), pacienteId)) {
+            return "Paciente " + consulta.getPaciente().getNome() + " já possui atendimento neste horário.";
+        }
+        return "Profissional " + consulta.getProfissional().getNome() + " já possui atendimento neste horário.";
+    }
+
+    private String mensagemConflito(AtendimentoComplementar atendimento, String pacienteId) {
+        if (Objects.equals(atendimento.getPaciente().getId(), pacienteId)) {
+            return "Paciente " + atendimento.getPaciente().getNome() + " já possui atendimento neste horário.";
+        }
+        return "Profissional " + atendimento.getProfissional().getNome() + " já possui atendimento neste horário.";
     }
 
     private boolean intervalosSobrepostos(

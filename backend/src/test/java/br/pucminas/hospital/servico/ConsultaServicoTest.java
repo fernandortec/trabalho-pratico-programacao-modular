@@ -20,6 +20,7 @@ import br.pucminas.hospital.modelo.Consulta;
 import br.pucminas.hospital.modelo.Paciente;
 import br.pucminas.hospital.modelo.ProfissionalSaude;
 import br.pucminas.hospital.repositorio.ConsultaRepositorio;
+import br.pucminas.hospital.repositorio.AtendimentoComplementarRepositorio;
 import br.pucminas.hospital.repositorio.PacienteRepositorio;
 import br.pucminas.hospital.repositorio.ProfissionalSaudeRepositorio;
 import java.time.LocalDate;
@@ -33,6 +34,7 @@ import org.junit.jupiter.api.Test;
 // testes unitários das regras de agenda e compatibilidade; repositórios simulados, sem MongoDB
 class ConsultaServicoTest {
     private ConsultaRepositorio consultas;
+    private AtendimentoComplementarRepositorio atendimentos;
     private PacienteRepositorio pacientes;
     private ProfissionalSaudeRepositorio profissionais;
     private ConsultaServico servico;
@@ -47,9 +49,13 @@ class ConsultaServicoTest {
     @BeforeEach
     void preparar() {
         consultas = mock(ConsultaRepositorio.class);
+        atendimentos = mock(AtendimentoComplementarRepositorio.class);
         pacientes = mock(PacienteRepositorio.class);
         profissionais = mock(ProfissionalSaudeRepositorio.class);
-        servico = new ConsultaServico(consultas, pacientes, profissionais, new ConversorDominio());
+        when(consultas.findByDataHora(any(LocalDateTime.class))).thenReturn(List.of());
+        when(atendimentos.findByTipo("CIRURGIA")).thenReturn(List.of());
+        servico = new ConsultaServico(consultas, pacientes, profissionais, new ConversorDominio(),
+                new AgendaServico(consultas, atendimentos));
 
         ana = paciente("p1", "52998224725", "Ana Santos");
         bruno = paciente("p2", "11144477735", "Bruno Silva");

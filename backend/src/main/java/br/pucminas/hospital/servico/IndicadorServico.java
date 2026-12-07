@@ -18,6 +18,8 @@ import br.pucminas.hospital.dto.IndicadoresResposta.AtendimentosProfissional;
 import br.pucminas.hospital.modelo.AtendimentoComplementar;
 import br.pucminas.hospital.modelo.Consulta;
 import br.pucminas.hospital.modelo.ProfissionalSaude;
+import br.pucminas.hospital.modelo.Quarto;
+import br.pucminas.hospital.modelo.TipoQuarto;
 import br.pucminas.hospital.repositorio.AtendimentoComplementarRepositorio;
 import br.pucminas.hospital.repositorio.ConsultaRepositorio;
 import br.pucminas.hospital.repositorio.ProfissionalSaudeRepositorio;
@@ -27,12 +29,14 @@ public class IndicadorServico {
     private final ConsultaRepositorio consultas;
     private final AtendimentoComplementarRepositorio atendimentos;
     private final ProfissionalSaudeRepositorio profissionais;
+    private final QuartoServico quartos;
 
     public IndicadorServico(ConsultaRepositorio consultas, AtendimentoComplementarRepositorio atendimentos,
-            ProfissionalSaudeRepositorio profissionais) {
+            ProfissionalSaudeRepositorio profissionais, QuartoServico quartos) {
         this.consultas = consultas;
         this.atendimentos = atendimentos;
         this.profissionais = profissionais;
+        this.quartos = quartos;
     }
 
     public IndicadoresResposta gerar(LocalDate inicio, LocalDate fim) {
@@ -44,9 +48,13 @@ public class IndicadorServico {
                 && (fim == null || !dataHora.toLocalDate().isAfter(fim));
 
         List<Consulta> consultasPeriodo = consultas.findAll().stream()
+                .filter(consulta -> consulta.getSituacao() == ENUMS.SituacaoConsulta.CONCLUIDA)
                 .filter(consulta -> noPeriodo.test(consulta.getDataHora())).toList();
         List<AtendimentoComplementar> emergencias = atendimentosNoPeriodo("EMERGENCIA", noPeriodo);
         List<AtendimentoComplementar> cirurgias = atendimentosNoPeriodo("CIRURGIA", noPeriodo);
+        List<Quarto> quartosInternacao = quartos.listar(TipoQuarto.INTERNACAO, null, null, null);
+        long quartosDisponiveis = quartosInternacao.stream().filter(Quarto::getDisponivel).count();
+        long quartosOcupados = quartosInternacao.stream().filter(quarto -> quarto.getOcupacaoAtual() > 0).count();
 
         Map<String, Long> porModalidade = new LinkedHashMap<>();
         porModalidade.put("Rotina", 0L);
@@ -75,7 +83,7 @@ public class IndicadorServico {
                 .toList();
 
         return new IndicadoresResposta(inicio, fim, consultasPeriodo.size(), emergencias.size(), cirurgias.size(),
-                porModalidade, porTipo, porProfissional);
+                quartosDisponiveis, quartosOcupados, porModalidade, porTipo, porProfissional);
     }
 
     private List<AtendimentoComplementar> atendimentosNoPeriodo(String tipo, Predicate<LocalDateTime> noPeriodo) {

@@ -62,7 +62,6 @@ function RootDocument({ children }: { children: React.ReactNode }) {
                 <div className="user-chip">
                   <span className="user-avatar">AD</span>
                   <span><strong>Administração</strong><small>Gestor do sistema</small></span>
-                  <span className="chevron" aria-hidden="true">⌄</span>
                 </div>
               </header>
               <main className="page-content">{children}</main>

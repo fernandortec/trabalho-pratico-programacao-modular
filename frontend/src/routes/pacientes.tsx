@@ -6,8 +6,8 @@ import {
   PageHeading,
   SearchInput,
   useHospital,
-  type Patient,
 } from '../hospital'
+import type { Patient } from '../api/types'
 
 export const Route = createFileRoute('/pacientes')({ component: Pacientes })
 

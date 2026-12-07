@@ -70,7 +70,7 @@ export function mapRoom(dto: QuartoDto): Room {
     floor: dto.andar,
     capacity: dto.capacidadeMax,
     type: dto.tipo,
-    occupancy: dto.ocupacaoAtual ?? 0,
+    occupancy: dto.ocupacaoAtual,
     available: dto.disponivel,
   }
 }

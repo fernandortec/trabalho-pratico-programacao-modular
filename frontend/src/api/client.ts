@@ -74,10 +74,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   if (response.status === 204) {
-    return undefined as T
+    return undefined
   }
 
-  return response.json() as Promise<T>
+  return response.json()
 }
 
 export const hospitalApi = {
@@ -197,7 +197,6 @@ export const hospitalApi = {
       request<AtendimentoDto>(`/emergencias/${id}/${acao}`, {
         method: 'PATCH',
       }),
-  },
   },
   indicadores: {
     gerar: (inicio?: string, fim?: string) => {
